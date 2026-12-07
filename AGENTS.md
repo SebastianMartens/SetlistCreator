@@ -35,8 +35,8 @@ still holding it - stop it first.
 
 ### Test state
 
-All tests in `dotnet test SetlistCreator.slnx` pass. No albums are seeded, so each test arranges its
-own through `ISetlistService.ImportAlbum` (helper: `tests/SetlistCreator.Backend.Tests/TestAlbums.cs`).
+All tests in `dotnet test SetlistCreator.slnx` pass. No albums are seeded, so each test that needs an album
+imports its own through `ISetlistService.ImportAlbum` (helper: `tests/SetlistCreator.Backend.Tests/TestAlbums.cs`).
 
 ## Architecture
 

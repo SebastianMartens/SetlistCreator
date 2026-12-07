@@ -32,11 +32,13 @@ public sealed class InMemorySetlistServiceTests
     [Fact]
     public void GetSongsForAlbum_ReturnsSongsForExistingAlbum()
     {
-        var album = TestAlbums.Import(_service);
+        TestAlbums.Import(_service, "Other Album");
+        var album = TestAlbums.Import(_service, "Wanted Album");
 
         var songs = _service.GetSongsForAlbum(album.Id);
 
         Assert.NotEmpty(songs);
+        Assert.Equal(album.Songs, songs);
         Assert.All(songs, song => Assert.Equal(album.Name, song.AlbumName));
     }
 }
