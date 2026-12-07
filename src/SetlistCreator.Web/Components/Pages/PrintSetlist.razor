@@ -34,9 +34,8 @@ else
                 if (item.Type == SetlistItemType.Song)
                 {
                     songNumber++;
-                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                    <li class="list-group-item d-flex align-items-center">
                         <span><span class="fw-semibold me-2">@($"{songNumber}.")</span>@item.Name</span>
-                        <span>@FormatDuration(item.Duration)</span>
                     </li>
                 }
                 else
@@ -44,7 +43,7 @@ else
                     <li class="list-group-item d-flex align-items-center gap-2 setlist-break-item">
                         <div class="setlist-break-line" style="flex:1">
                             <hr />
-                            <span class="text-muted">@item.Name (@FormatDuration(item.Duration))</span>
+                            <span class="text-muted">@item.Name</span>
                             <hr />
                         </div>
                     </li>
