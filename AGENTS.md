@@ -33,13 +33,10 @@ the repo: `*.db` is not git-ignored, so a database inside the working tree could
 If `dotnet build` fails with a locked `SetlistCreator.Web.exe`, a running instance of the app is
 still holding it - stop it first.
 
-### Known test state
+### Test state
 
-`dotnet test SetlistCreator.slnx` currently reports 6 failing and 2 passing tests (baseline when
-OpenSpec was introduced, issue #9). The failing tests in `UnitTest1.cs` and
-`LiteDbSetlistServiceTests.cs` call `GetAlbums().First()` on a service that starts with no albums
-(no albums are seeded any more), so they throw "Sequence contains no elements". Fixing them is a
-separate task; do not treat them as regressions of your change.
+All tests in `dotnet test SetlistCreator.slnx` pass. No albums are seeded, so each test that needs an album
+imports its own through `ISetlistService.ImportAlbum` (helper: `tests/SetlistCreator.Backend.Tests/TestAlbums.cs`).
 
 ## Architecture
 

@@ -17,7 +17,7 @@ public sealed class LiteDbSetlistServiceTests : IDisposable
             GigDate = new DateOnly(2026, 6, 1)
         };
 
-        var song = service.GetSongsForAlbum(service.GetAlbums().First().Id).First();
+        var song = service.GetSongsForAlbum(TestAlbums.Import(service).Id).First();
         service.AddSong(setlist, song);
         service.AddBreak(setlist, "Pause", TimeSpan.FromMinutes(10));
 
@@ -35,7 +35,7 @@ public sealed class LiteDbSetlistServiceTests : IDisposable
     {
         var service = new LiteDbSetlistService(_databasePath);
         var setlist = new Setlist { VenueName = "Arena" };
-        var song = service.GetSongsForAlbum(service.GetAlbums().First().Id).First();
+        var song = service.GetSongsForAlbum(TestAlbums.Import(service).Id).First();
         service.AddSong(setlist, song);
         service.SaveSetlist(setlist);
 
@@ -52,7 +52,7 @@ public sealed class LiteDbSetlistServiceTests : IDisposable
     {
         var service = new LiteDbSetlistService(_databasePath);
         var setlist = new Setlist { VenueName = "Club" };
-        var song = service.GetSongsForAlbum(service.GetAlbums().First().Id).First();
+        var song = service.GetSongsForAlbum(TestAlbums.Import(service).Id).First();
         service.AddSong(setlist, song);
         service.SaveSetlist(setlist);
 
@@ -76,7 +76,7 @@ public sealed class LiteDbSetlistServiceTests : IDisposable
     {
         var service = new LiteDbSetlistService(_databasePath);
         var setlist = new Setlist();
-        var song = service.GetSongsForAlbum(service.GetAlbums().First().Id).First();
+        var song = service.GetSongsForAlbum(TestAlbums.Import(service).Id).First();
         service.AddSong(setlist, song);
         service.SaveSetlist(setlist);
 
