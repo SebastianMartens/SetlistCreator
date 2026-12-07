@@ -38,6 +38,12 @@ still holding it - stop it first.
 All tests in `dotnet test SetlistCreator.slnx` pass. No albums are seeded, so each test that needs an album
 imports its own through `ISetlistService.ImportAlbum` (helper: `tests/SetlistCreator.Backend.Tests/TestAlbums.cs`).
 
+### CI
+
+`.github/workflows/ci.yml` runs on pull requests to `main` and pushes to `main`: job "Build and test"
+(`dotnet build` and `dotnet test` on `SetlistCreator.slnx`, Release) and job "Validate OpenSpec"
+(`openspec validate --all`). Deploy is not part of CI.
+
 ## Architecture
 
 Two projects in one solution (`SetlistCreator.slnx`), plus one test project:
