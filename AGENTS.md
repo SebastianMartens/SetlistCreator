@@ -40,7 +40,7 @@ imports its own through `ISetlistService.ImportAlbum` (helper: `tests/SetlistCre
 
 ### CI
 
-`.github/workflows/ci.yml` runs on pull requests to `main` and pushes to `main`: job "Build and test"
+`.github/workflows/ci.yml` runs on pull requests to `main`, pushes to `main` and manual starts (`workflow_dispatch`): job "Build and test"
 (`dotnet build` and `dotnet test` on `SetlistCreator.slnx`, Release) and job "Validate OpenSpec"
 (`openspec validate --all`). Deploy is not part of CI.
 
