@@ -3,7 +3,7 @@ using SetlistCreator.Backend.Services;
 
 namespace SetlistCreator.Backend.Tests;
 
-public sealed class UnitTest1
+public sealed class InMemorySetlistServiceTests
 {
     private readonly InMemorySetlistService _service = new();
 
@@ -11,8 +11,8 @@ public sealed class UnitTest1
     public void CalculateTotalDuration_IncludesSongsAndBreaks()
     {
         var setlist = new Setlist();
-        var firstAlbum = _service.GetAlbums().First();
-        var song = _service.GetSongsForAlbum(firstAlbum.Id).First();
+        var album = TestAlbums.Import(_service);
+        var song = _service.GetSongsForAlbum(album.Id).First();
 
         _service.AddSong(setlist, song);
         _service.AddBreak(setlist, "Intermission", TimeSpan.FromMinutes(15));
@@ -32,7 +32,7 @@ public sealed class UnitTest1
     [Fact]
     public void GetSongsForAlbum_ReturnsSongsForExistingAlbum()
     {
-        var album = _service.GetAlbums().First();
+        var album = TestAlbums.Import(_service);
 
         var songs = _service.GetSongsForAlbum(album.Id);
 
