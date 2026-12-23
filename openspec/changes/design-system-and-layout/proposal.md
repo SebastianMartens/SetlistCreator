@@ -32,12 +32,10 @@ The Web UI looks unfinished: the default Blazor template sidebar with its blue/p
   - a light theme;
   - UI tests;
   - renaming code, the repo or Azure resources.
-- **Follow-ups** (the lead proposes them to Sebastian as separate issues):
-  - move the other Setlist item operations (`AddSong`, `AddBreak`, remove) onto `Setlist`;
-  - replace the JS `eval` focus call with `ElementReference.FocusAsync`;
-  - builder error handling that shows raw exception text;
-  - a 2× or SVG Surfits wordmark;
-  - a CI check for inline `style=` and colour literals outside `tokens.css`.
+- **Follow-ups** (separate issues, not done here):
+  - #26: move the other Setlist item operations (`AddSong`, `AddBreak`, remove) onto `Setlist` and replace the JS `eval` focus call with `ElementReference.FocusAsync`;
+  - #27: a CI check for inline `style=` and colour literals outside `tokens.css`;
+  - builder error handling that shows raw exception text, and a 2× or SVG Surfits wordmark: not filed.
 
 ## Capabilities
 

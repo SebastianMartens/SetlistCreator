@@ -40,12 +40,10 @@ The navigation labels "Builder", "Setlists" and "Import albums" are short labels
 - Restructuring the Web project into feature folders (that would be its own refactoring issue).
 - UI or visual regression test infrastructure.
 
-**Follow-ups (the lead proposes them to Sebastian as separate issues):**
-- move the Setlist item operations (`AddSong`, `AddBreak`, remove) onto `Setlist`;
-- replace the JS `eval` focus call with `ElementReference.FocusAsync`;
-- builder error handling that shows raw exception text;
-- a 2× or SVG Surfits wordmark;
-- a CI check for inline `style=` and colour literals outside `tokens.css`.
+**Follow-ups (separate issues, not done here):**
+- #26: move the Setlist item operations (`AddSong`, `AddBreak`, remove) onto `Setlist` and replace the JS `eval` focus call with `ElementReference.FocusAsync`;
+- #27: a CI check for inline `style=` and colour literals outside `tokens.css`;
+- builder error handling that shows raw exception text, and a 2× or SVG Surfits wordmark: not filed.
 
 ## Decisions
 
@@ -241,7 +239,7 @@ public void MoveItem(int fromIndex, int toIndex)
 - No up/down convenience methods: "up" is `MoveItem(i, i - 1)`, and keeping one method keeps one rule.
 - The existing drag and drop drop handler is changed to call `setlist.MoveItem(from, from < index ? index - 1 : index)`. This is the same arithmetic it does inline today, so both paths share the rule. The "Reordering By Drag And Drop" scenarios still hold.
 - Tests: `tests/SetlistCreator.Backend.Tests/SetlistTests.cs`, named as behaviour, matching the `setlist-composition` delta "Moving A Setlist Item": up, down, others keep their relative order, a Break moves like a Song, same index is a no-op, and out of range throws and leaves the items unchanged.
-- **Ownership.** Item-list operations belong on `Setlist`. Today `ISetlistService.AddSong`/`AddBreak` and the page-level `Items.RemoveAt` live elsewhere. They move onto `Setlist` in a follow-up issue (the lead proposes it). This change only adds `MoveItem` in the right place and doesn't move `RemoveItem`. No ADR.
+- **Ownership.** Item-list operations belong on `Setlist`. Today `ISetlistService.AddSong`/`AddBreak` and the page-level `Items.RemoveAt` live elsewhere. They move onto `Setlist` in follow-up issue #26. This change only adds `MoveItem` in the right place and doesn't move `RemoveItem`. No ADR.
 
 **Web** (`Home.razor`):
 - `MoveItemUp(int index)` and `MoveItemDown(int index)` call `setlist.MoveItem(...)` and then `AutoSave()`, the same path as the drop handler and `RemoveItem`.
