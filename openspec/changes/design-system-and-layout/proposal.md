@@ -21,6 +21,7 @@ The Web UI looks unfinished: the default Blazor template sidebar with its blue/p
   - Every Setlist item (Songs and Breaks) gets "Move up" and "Move down" buttons at every width. On phones they are 44 px touch targets; on desktop they also make reordering possible with the keyboard.
   - The first item can't move up and the last can't move down.
   - A move renumbers the Songs and autosaves, like drag and drop does today.
+  - After a move (buttons or drag and drop), the moved item's row is briefly highlighted at its new position (about 1.4 s fade, static under reduced motion), so it is easy to find and tap again on a phone. The highlight is screen state only and keeps text at AA contrast.
   - Drag and drop stays from 768 px. On phones rows are not draggable and show no drag handle, so the move buttons are the only way to reorder there.
   - The move rule goes into the domain model as `Setlist.MoveItem`, with xunit tests. Drag and drop uses the same method.
 - **Manage Setlists**: on phones each Saved Setlist is shown as a card with labelled fields, and the column headers become a sort bar. Behaviour as before.

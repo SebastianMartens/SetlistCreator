@@ -129,6 +129,7 @@ Sebastian read these values off www.surfits.de in a browser. They are *derived f
 | `--color-input-border` | `#6a87a6` | form field and icon-button borders (**adjusted**: `.09` white is only 1.3:1, and a control boundary needs 3:1) | 3.2:1 on panel |
 | `--color-accent` | `#5f9acf` | primary button fill, active switch segment, focus ring, outline-button border | navy text on it 5.7:1; 4.0:1 against the panel (passes 3:1 for UI) |
 | `--color-accent-soft` | `rgba(95, 154, 207, .16)` | active nav pill, break row background | – |
+| `--color-highlight` | `color-mix(in srgb, var(--color-surface-deep) 50%, transparent)` | start tint of the moved-item highlight (D9). It *darkens* the row: any accent tint dropped the break row's text below 4.5:1 (it is only 4.65:1 without a tint). It is paired with a 4 px bar in `--color-accent-text` | text on a highlighted row stays at or above its normal ratio |
 | `--color-accent-text` | `#8cbbe3` | accent-coloured *text*: panel headings (h2), outline-button labels, break name and duration, active tab bar entry (**adjusted**: `#5f9acf` as text is only 4.0:1 on the panel and 3.2:1 on the break row) | 5.9:1 on panel, 4.65:1 on break row |
 | `--color-on-accent` | `#071d33` | text on accent fills | 5.7:1 |
 | `--color-danger` | `#e0645c` | danger button border and fill | 3.5:1 (UI) |
@@ -265,6 +266,12 @@ public void MoveItem(int fromIndex, int toIndex)
 - Break rows use the same structure, with the break line style kept on the name.
 
 From 768 px rows are one line: grip, number, name, duration, buttons.
+
+**Moved item highlight** (requirement "Moved Item Highlight"). After a move, the row is easy to lose, especially on a phone after it jumps one position. So the moved item's row is briefly highlighted at its new position, which helps to find it and tap again.
+- *State in the page*: `Home.razor` keeps `movedIndex` (the moved item's new index) and a `moveCount`. `MarkMoved(newIndex)` is called after `setlist.MoveItem` in both the button path and `OnDrop`. Adding, removing and loading another Setlist clear `movedIndex`. Nothing goes into the domain or the save.
+- *Fade in CSS only*: the row gets `is-moved` and `data-move-phase="moveCount % 2"`. `Home.razor.css` runs a 1.4 s `ease-out` animation, alternating between two identical keyframes (`moved-a` / `moved-b`) by phase, so that a second move of the same row restarts the animation (a CSS animation doesn't restart when only its target element stays the same). No timer, JS or re-render is needed to end it.
+- *Inset box-shadows*: the animation fades an `inset 4px 0 0` bar in `--color-accent-text` and an `inset 0 0 0 100vmax` `--color-highlight` tint. The row keeps its own background (the break row's accent-soft background stays), and the layout doesn't shift.
+- *Reduced motion*: under `prefers-reduced-motion: reduce`, `animation-timing-function: step-end` shows the same highlight statically for the period, then drops it.
 
 **Focus**: see "Focus follows the moved item" above. It is specified in the "Reordering With Move Buttons" requirement.
 

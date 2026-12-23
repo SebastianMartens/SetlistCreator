@@ -122,3 +122,38 @@ After a move, the numbering (Songs only) SHALL be updated and the working Setlis
 #### Scenario: Stale click
 - **WHEN** a click on "Move down" arrives for a position beyond the end of the list, because the list changed before it was redrawn
 - **THEN** the Setlist is unchanged and no save happens
+
+### Requirement: Moved Item Highlight
+After an item of the working Setlist is moved, by "Move up", "Move down" or drag and drop, its row SHALL be highlighted at its new position for about 1.4 seconds, fading out, so that it can be found and tapped again easily on a phone. The highlight SHALL be screen state only: it SHALL NOT change any item and SHALL NOT cause a save. Only the most recently moved item is highlighted. When reduced motion is requested by the operating system or browser, the highlight SHALL be shown without a fade (static) for the same period and then disappear. While a row is highlighted, all text on it SHALL keep a contrast ratio of at least 4.5:1.
+
+#### Scenario: Highlight at the new position
+- **WHEN** items are A, B, C and a person selects "Move down" on A
+- **THEN** the row of A, now in second position, is highlighted and fades out within about 1.4 seconds
+
+#### Scenario: Moving the same item again
+- **WHEN** A was just moved and is still highlighted, and a person moves A again
+- **THEN** the highlight follows A to its newer position and starts again from full strength
+
+#### Scenario: Drag and drop
+- **WHEN** a person drags D onto B in A, B, C, D on a wide screen
+- **THEN** D's row is highlighted in its new second position
+
+#### Scenario: Remove or add clears it
+- **WHEN** a row is highlighted and a person removes an item or adds a Song, Manual Song or Break
+- **THEN** no row is highlighted any more
+
+#### Scenario: Dropping an item on itself
+- **WHEN** a person drops an item on its own row
+- **THEN** nothing moves, nothing is highlighted and nothing is saved
+
+#### Scenario: Reduced motion
+- **WHEN** the system requests reduced motion and a person moves an item
+- **THEN** its row shows the highlight without a fade for about 1.4 seconds, and then the highlight disappears
+
+#### Scenario: Highlight is not data
+- **WHEN** an item is moved and its row is highlighted
+- **THEN** exactly one save happens (for the move itself), and reloading the Setlist shows the new order with no highlight
+
+#### Scenario: Contrast while highlighted
+- **WHEN** a Song row or a Break row is highlighted
+- **THEN** its number, name and duration have a contrast of at least 4.5:1 against the highlighted background
