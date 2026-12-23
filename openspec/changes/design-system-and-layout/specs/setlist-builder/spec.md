@@ -93,7 +93,7 @@ Each item row of the working Setlist (Songs and Breaks alike) SHALL have a "Move
 - "Move down" SHALL swap it with the one directly below it.
 - "Move up" SHALL be disabled on the first item and "Move down" on the last item. With a single item both are disabled.
 
-After a move, the numbering (Songs only) SHALL be updated and the working Setlist SHALL be autosaved, exactly as after a drag and drop reorder. The move follows the rule "Moving A Setlist Item" in `setlist-composition`.
+After a move, the numbering (Songs only) SHALL be updated and the working Setlist SHALL be autosaved, exactly as after a drag and drop reorder. The move follows the rule "Moving A Setlist Item" in `setlist-composition`. A move or remove click for a position that no longer exists (for example a second click before the list was redrawn) SHALL be ignored: nothing moves, nothing is removed and nothing is saved. After a move, keyboard focus SHALL follow the moved item: it lands on the same button (▲ or ▼) on the item's new row, or on the other move button if that one is now disabled because the item reached the first or last position.
 
 #### Scenario: Moving an item up
 - **WHEN** items are A, B, C and a person selects "Move up" on C
@@ -114,3 +114,11 @@ After a move, the numbering (Songs only) SHALL be updated and the working Setlis
 #### Scenario: Reordering on a phone
 - **WHEN** a person on a 360 px wide screen selects "Move down" on the first item
 - **THEN** the item moves one position down and the change is saved
+
+#### Scenario: Focus follows the moved item
+- **WHEN** items are A, B, C and a person presses Enter on "Move down" of A with the keyboard
+- **THEN** the order becomes B, A, C and focus is on "Move down" of A in its new (second) row, so a second Enter moves A to the last position, after which focus is on "Move up" of A
+
+#### Scenario: Stale click
+- **WHEN** a click on "Move down" arrives for a position beyond the end of the list, because the list changed before it was redrawn
+- **THEN** the Setlist is unchanged and no save happens

@@ -84,7 +84,7 @@ Where the styles live:
 - **`wwwroot/app.css`**, in sections:
   - `@font-face` (D8);
   - global base: body background gradient, typography, the uppercase Lora headings, links, the `:focus-visible` ring, global `@media print` rules for `html`/`body` (D6);
-  - shared components: `.btn*` as pills, `.btn-icon` (square icon buttons for ▲/▼/✕), `.form-*`, `.list-group*`, `.table*`, `.alert*`, `.panel` (the mockup's card), `.segmented` (the switch, used by the builder and Import Albums), `.visually-hidden`;
+  - shared components: `.btn*` as pills, `.btn-icon` (square icon buttons for ▲/▼/✕), `.form-*`, `.list-group*`, `.table*`, `.alert*`, `.panel` (the mockup's card), `.segmented` (the switch) with the `.segmented--fill` modifier (segments share the full width), both used by the builder's add-form switch and the Import Albums source switch, `.visually-hidden`;
   - framework- and JS-applied classes, restyled with tokens (allow-list below);
   - the utilities that are actually used.
 - **Rule for where a style lives**: a style goes in `app.css` when two or more components use it, or when the framework or JavaScript applies the class. Everything else goes in the component's scoped `.razor.css`:
@@ -96,7 +96,10 @@ Where the styles live:
   - `PrintSetlist.razor.css`: the print sheet's own classes (D6).
 
   Child component elements (`NavLink`, `InputDate`) need `::deep`.
-- **Allow-list of classes applied by the framework or JS**. These live in `app.css`, must not be deleted by the class audit, and get token colours: `.valid.modified`, `.invalid`, `.validation-message`, `.blazor-error-boundary`, `h1:focus`, `.active` (NavLink), `body.setlist-print-sizing` (`app.js`). `.valid.modified` and `.invalid` have colour literals today; they become tokens.
+- **Allow-list of classes applied by the framework or JS.** The class audit must not delete these, and they get token colours:
+  - In `app.css`: `.valid.modified`, `.invalid`, `.validation-message`, `.blazor-error-boundary`, `h1:focus`. `.valid.modified` and `.invalid` had colour literals; they now use tokens.
+  - `.active`: `NavLink` renders the `<a>` and sets it, so it is styled in `NavMenu.razor.css` as `::deep .nav-link.active`.
+  - `body.setlist-print-sizing`: set by `app.js`, used in `PrintSetlist.razor.css` (D6).
 - **No colour or font literals outside `tokens.css`**, except:
   - the pinned print sheet rules (D6);
   - the global print reset in `app.css`;
@@ -117,7 +120,8 @@ Sebastian read these values off www.surfits.de in a browser. They are *derived f
 |---|---|---|---|
 | `--color-bg-start` / `--color-bg-end` | `#1b4167` / `#0a2846` | page background (radial gradient, light at the top) | – |
 | `--color-surface` | `rgba(11, 54, 96, .78)` | panels (cards) | – |
-| `--color-surface-deep` | `#071d33` | inputs, segmented switch track, app bar and tab bar (at .92 to .97 opacity) | – |
+| `--color-surface-deep` | `#071d33` | inputs, segmented switch track | – |
+| `--color-bar` | `color-mix(in srgb, var(--color-surface-deep) 95%, transparent)` | app bar and tab bar (translucent by opacity only, no `backdrop-filter`, D1) | – |
 | `--color-text` | `#eef2f6` | body text | 10.6:1 on panel |
 | `--color-text-muted` | `#9db2c8` | labels, secondary text, durations, Duplicate Song Marker, drag grip, ▲/▼ icons | 5.5:1 on panel, 4.8:1 on page |
 | `--color-placeholder` | `#6f88a3` | input placeholders (on `--color-surface-deep` only) | 4.65:1 on input |
@@ -130,10 +134,13 @@ Sebastian read these values off www.surfits.de in a browser. They are *derived f
 | `--color-danger` | `#e0645c` | danger button border and fill | 3.5:1 (UI) |
 | `--color-danger-text` | `#f2938c` | danger text: ✕ and delete labels, error alert text (**adjusted**: `#e0645c` as text is 3.5:1) | 5.3:1 on panel, 4.7:1 on page |
 | `--color-success` | `#5cc28a` | "Imported ✓", success alert text | 5.4:1 on panel |
+| `--color-danger-solid` / `--color-on-danger-solid` | `#b32121` / `#fff` | Blazor error boundary (solid red box, white text) | – |
+| `--color-notice-bg` / `--color-notice-text` | `#ffffe0` / `#1b1b1b` | Blazor error banner (`#blazor-error-ui`), keeps its light notice look | – |
+| `--color-backdrop` | `rgba(0, 0, 0, .6)` | dimmed page behind the reconnect dialog | – |
 | `--font-family-heading` | `"Lora", Georgia, serif` | h1 to h3, brand text, total duration. Uppercase, `letter-spacing: .06em`, weight 500 | – |
 | `--font-family-base` | `"Open Sans", "Segoe UI", Arial, sans-serif` | everything else | – |
 | `--font-size-sm/base/lg/xl/2xl` | `0.8125rem / 1rem / 1.125rem / 1.375rem / 1.75rem` | type scale (inputs at least 1rem) | – |
-| `--font-weight-normal/semibold/bold` | `400 / 600 / 700` | – | – |
+| `--font-weight-normal/medium/semibold/bold` | `400 / 500 / 600 / 700` | medium: headings, brand text | – |
 | `--line-height-base` | `1.5` | – | – |
 | `--space-1 … --space-6` | `0.25 / 0.5 / 0.75 / 1 / 1.5 / 2rem` | spacing scale | – |
 | `--radius-sm` / `--radius-md` / `--radius-lg` / `--radius-pill` | `6px / 8px / 12px / 999px` | icon buttons, badges / inputs / panels / buttons, nav pills, switch | – |
@@ -147,7 +154,7 @@ The Duplicate Song Marker uses `--color-text-muted` instead of the mockup's dimm
 
 ### D4. Responsive breakpoints
 
-Custom properties don't work inside `@media`, so the breakpoints are constants, documented in `tokens.css` and written literally in mobile-first `min-width` queries:
+Custom properties don't work inside `@media`, so the breakpoints are constants, written literally. Mobile-first `min-width` queries (768 px, 1024 px) are the default. Rules that apply to the narrower range only may use `max-width: 767.98px` or `max-width: 1023.98px`; the `.98` avoids a gap or overlap at fractional widths. The `tokens.css` header comment documents both forms. The width classes:
 - **narrow**: below 768 px.
   - Bottom tab bar, brand-only app bar, `--control-min-height`.
   - Manage Setlists as cards.
@@ -184,19 +191,20 @@ Manual checks run at 360, 390, 768, 1024, 1440 and 1920 px.
   - `.print-sheet-number`;
   - `.print-sheet-break` with its own divider lines and name.
 - No `.list-group*`, `.d-flex`, `.fw-semibold`, `.text-muted`, `.setlist-break-line` or `.panel` on or inside the sheet.
-- `app.js` queries `.setlist-print-content`. That one class name stays on the list as a plain hook, with no styles of its own except those in `PrintSetlist.razor.css`, so `app.js` stays unchanged.
+- `app.js` queries `.setlist-print-content`. That one class name stays on the list as a plain hook, with no styles of its own except those in `PrintSetlist.razor.css`, so the print-fitting logic in `app.js` stays unchanged.
 - The print controls stay outside `.print-sheet` and may use shared button classes.
 
-**One rule set for measuring and printing.** The sheet rules, the item box model (`flex: 1`, row lines, padding 0) included, are written once with a combined selector, `@media print { … }` and `body.setlist-print-sizing …`, with identical declarations. So the layout that `app.js` measures is exactly the layout that prints. The rules are:
+**One rule set for measuring and printing.** The sheet rules, the item box model (`flex: 1`, row lines, padding 0) included, are written once, unconditionally (no media query, no body class). So the layout that `app.js` measures is exactly the layout that prints. The rules are:
 - `font-family: "Helvetica Neue", Helvetica, Arial, sans-serif`;
 - `color: #000`, `background: #fff`;
 - `text-transform: none; letter-spacing: normal` on the header;
 - the existing header sizes and `#444`/`#ccc` greys.
 
-**Width is the only layout input.**
-- No media query in the app targets the sheet's classes, so the narrow (below 768 px) rules that apply when printing can't change the sheet.
-- In `body.setlist-print-sizing`, `.print-sheet` gets `width: 180mm` and `height: 267mm`. In print it gets `height: 267mm` and fills the 180 mm content box of the page.
-- The on-screen preview (list at most 45 % of the viewport height, 0.9rem) is a separate screen-only rule.
+**What is conditional.**
+- *Screen preview*: inside `@media screen`, under `body:not(.setlist-print-sizing)`. It overrides the sheet rules: header hidden, list at most 45 % of the viewport height and scrolling, 0.9rem. While `app.js` measures, the body class switches the preview off, so the unconditional sheet rules apply.
+- *Measuring width*: only `width: 180mm` sits under `body.setlist-print-sizing`. It is the only width input while measuring; on paper the sheet fills the 180 mm content box of the page. `height: 267mm` is part of the unconditional rules.
+- *Print only*: `@page` (A4 portrait, 15 mm margins) and hiding the print controls sit under `@media print`.
+- No other media query in the app targets the sheet's classes, so the narrow (below 768 px) rules that apply when printing can't change the sheet.
 
 **Chrome and page.**
 - `MainLayout.razor.css` `@media print`: hide the app bar (logo, brand, checker stripe) and the navigation (app bar buttons and tab bar), and remove the content padding, `max-width` and the bottom padding reserved for the tab bar.
@@ -205,7 +213,7 @@ Manual checks run at 360, 390, 768, 1024, 1440 and 1920 px.
 **Unchanged:**
 - No logo and no app name on the sheet.
 - The tab title stays "{venue} — Print", because Chrome and Edge print the title in the page header when headers are on.
-- The before/after PDF comparison (tasks 1.2, 3.2 and 8.2) proves the sheet is unchanged.
+- The before/after PDF comparison (tasks 1.2, 3.2 and 8.2) proves the sheet looks the same. One intended difference: on main, the fitting measured at the window's width and could choose a size at which the last row was clipped on paper. Now the measurement uses the printed width, so the fitted font can come out somewhat smaller than on main, and the sheet always fits on one page.
 
 ### D7. Builder add-form switch (UI state in `Home.razor`)
 
@@ -243,9 +251,11 @@ public void MoveItem(int fromIndex, int toIndex)
 
 **Web** (`Home.razor`):
 - `MoveItemUp(int index)` and `MoveItemDown(int index)` call `setlist.MoveItem(...)` and then `AutoSave()`, the same path as the drop handler and `RemoveItem`.
+- **Stale clicks are ignored.** A click can arrive for a row that the server has already changed, for example a double tap or a second click before the re-render, so its index may be out of range. The page checks both indexes first and does nothing (no move, no save) if either is out of range; remove does the same. `Setlist.MoveItem` still throws for out-of-range indexes, because inside the domain that is a programming error.
+- **Focus follows the moved item.** Rows have no `@key` (items are values and may repeat), so after a re-render the clicked button belongs to the neighbour. The page therefore remembers the target and, in `OnAfterRenderAsync`, focuses the same button (▲ or ▼) on the moved item's new row with `ElementReference.FocusAsync`. If that button is disabled there (the item reached the first or last position), it focuses the other move button. So repeated keyboard presses keep moving the same item.
 - Song numbers are computed at render time, so they update by themselves.
 - **One row template**: one `<li>` per item, carrying the shared drag attributes, and one `.btn-icon` action group written once: ▲ (`aria-label="Move up"`, `title="Move up"`, `disabled` on index 0), ▼ (`aria-label="Move down"`, `disabled` on the last index), and the existing ✕. Only the content (number and name, or break divider and name) is switched by item type. Today's two copies of the row markup become one. No separate `SetlistItemRow` component.
-- **Dragging only from 768 px.** `draggable="true"` can't depend on a media query. `Home.razor.css` therefore hides the grip below 768 px and sets `-webkit-user-drag: none; user-select: auto` there. In addition, the `draggable` attribute is rendered as `false` when a small piece of JS reports `matchMedia("(min-width: 768px)")` is false. This is one call in `OnAfterRenderAsync(firstRender)` plus a `change` listener calling back through a `DotNetObjectReference`, in `app.js`. If the implementer finds that too heavy, the CSS-only fallback (grip hidden, user-drag none) is acceptable; the spec scenario "rows are not draggable" is checked by long-pressing on a phone.
+- **Dragging only from 768 px.** `draggable="true"` can't depend on a media query. `Home.razor.css` hides the grip below 768 px and sets `-webkit-user-drag: none; user-select: auto` there. `wwwroot/app.js` adds `window.setlistBuilder.watchDragging(dotNetReference)` / `unwatchDragging()`, a `matchMedia("(min-width: 768px)")` listener that reports changes back through a `DotNetObjectReference`. It is started in `OnAfterRenderAsync(firstRender)` and stopped on dispose, and the page renders `draggable` as `false` while the query is false.
 
 **Shown at every width.** On wide screens they are 32 px square, muted, next to ✕. They make reordering possible with the keyboard, which drag and drop never was.
 
@@ -256,7 +266,7 @@ public void MoveItem(int fromIndex, int toIndex)
 
 From 768 px rows are one line: grip, number, name, duration, buttons.
 
-**Focus**: after a move the list re-renders, and Blazor keeps the focused button element where the diff allows it. Re-focusing the moved item's button is not required by the spec, and not attempted.
+**Focus**: see "Focus follows the moved item" above. It is specified in the "Reordering With Move Buttons" requirement.
 
 ### D10. App name "Surfits Setlists" (UI text only)
 

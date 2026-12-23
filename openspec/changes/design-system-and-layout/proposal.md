@@ -71,7 +71,8 @@ None. The design system is an implementation concern. Its user-visible effects a
   - `wwwroot/images/surfits-logo.png` (already on the branch).
   - `wwwroot/fonts/` with the Lora and Open Sans variable `woff2` files (latin and latin-ext), their OFL licence texts and a README (already on the branch).
 - Markup of the pages: class names, wrappers and `data-label` attributes. `Home.razor`'s `@code` gets the add-form switch state and the move handlers, and `OnDrop` calls `Setlist.MoveItem`. No other `@code` changes.
-- `PrintSetlist.razor.css` (pinned print typography, measuring width). `wwwroot/app.js` is unchanged.
+- `PrintSetlist.razor` and `PrintSetlist.razor.css`: the sheet gets its own classes, pinned print typography and a fixed measuring width.
+- `wwwroot/app.js` gains `window.setlistBuilder.watchDragging`/`unwatchDragging`, a `matchMedia` hook that turns dragging off below 768 px. The print-fitting logic (`window.setlistPrint`) is unchanged.
 - No persistence, configuration, infra or CI changes. No new NuGet or npm packages and no CDN.
 - Glossary: new entries **Add Form** (UI) and **Move (a Setlist Item)** (Setlists). The app name is not a glossary term. Issue #7's planned dummy album "Setlist Creator Manual Songs" (GLOSSARY.md, Manual Song) still carries the old name. Whether it should follow the rename is decided in issue #7, not here.
 - No automated UI tests exist, so the tasks include manual checks at phone and desktop widths and a before/after comparison of the printed PDF.

@@ -9,7 +9,7 @@ Printing SHALL use A4 portrait with 15 mm page margins. All app chrome SHALL be 
 
 #### Scenario: Printed sheet looks as before
 - **WHEN** a Setlist with 12 Songs and one Break is printed to PDF before and after this change
-- **THEN** both PDFs are one A4 page and show the same header, the same font family, black text on white and the same row division (the font size may differ by at most a few pixels where line wrapping changed because of the fixed measuring width)
+- **THEN** both PDFs are one A4 page and show the same header, the same font family, black text on white and the same row division. The fitted font size can be smaller than before, because the fitting now measures at the printed width instead of the window's width (which could choose a size at which the last row was clipped). All rows fit on the page.
 
 #### Scenario: Measuring does not depend on the window width
 - **WHEN** the same Setlist is printed from a 400 px wide window and from a 1600 px wide window
