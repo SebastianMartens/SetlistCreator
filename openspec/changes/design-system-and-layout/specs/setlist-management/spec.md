@@ -1,7 +1,7 @@
 ## MODIFIED Requirements
 
 ### Requirement: Saved Setlist Table
-The Web app SHALL expose the page at `/setlists` (Interactive Server render mode, title and heading "Manage Setlists"). It SHALL load all Saved Setlists when the page opens and show them in a table with columns "Date", "Venue name", "Items" (item count, songs and breaks), "Total duration" (`mm:ss`, minutes not capped at 59) and "Actions". On narrow screens (below 768 px) each Saved Setlist SHALL instead be shown as a card that holds the same fields and actions, each value labelled with its column name. The column headers SHALL then be shown above the cards as a sort bar. When there are none it SHALL show "No saved setlists yet.".
+The Web app SHALL expose the page at `/setlists` (Interactive Server render mode, page title "Manage Setlists · Surfits Setlists", heading "Manage Setlists"). It SHALL load all Saved Setlists when the page opens and show them in a table with columns "Date", "Venue name", "Items" (item count, songs and breaks), "Total duration" (`mm:ss`, minutes not capped at 59) and "Actions". On narrow screens (below 768 px) each Saved Setlist SHALL instead be shown as a card that holds the same fields and actions, each value labelled with its column name. The column headers SHALL then be shown above the cards as a sort bar. When there are none it SHALL show "No saved setlists yet.".
 
 #### Scenario: Setlists exist
 - **WHEN** two Saved Setlists exist

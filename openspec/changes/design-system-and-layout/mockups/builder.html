@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Layout A – Top tabs</title>
+<link rel="stylesheet" href="shared.css">
+<style>
+  header.bar { position: sticky; top: 0; z-index: 5; background: rgba(7, 29, 51, .92); backdrop-filter: blur(6px); }
+  header.bar .in { max-width: 1200px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; padding: 12px 24px; }
+  nav.tabs { display: flex; gap: 6px; }
+  nav.tabs a { padding: 8px 16px; border-radius: 999px; color: var(--muted); text-decoration: none; font-weight: 600; font-size: 14px; }
+  nav.tabs a.on { background: var(--sky-soft); color: var(--ink); box-shadow: inset 0 0 0 1px rgba(95,154,207,.5); }
+  main { max-width: 1200px; margin: 0 auto; padding: 24px; }
+  .pagehead { display: flex; justify-content: space-between; align-items: end; margin-bottom: 18px; }
+  .grid { display: grid; grid-template-columns: 5fr 7fr; gap: 20px; align-items: start; }
+  .card { padding: 18px; }
+  .card h2 { margin-bottom: 14px; }
+  .gig { display: grid; grid-template-columns: 1fr 180px; gap: 12px; margin-bottom: 14px; }
+  .addrow { display: flex; gap: 8px; margin-top: 12px; }
+  .foot { margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--line); }
+  .bottombar { display: none; }
+  .results { margin-top: 10px; border: 1px solid var(--line); border-radius: 10px; }
+  .saved { font-size: 12px; color: var(--ok); }
+  .sub-h { font-size: 13px; color: var(--muted); margin: 0 0 8px; letter-spacing: .08em; }
+  .f-manual, .f-break { margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--line); }
+  .pair { display: grid; grid-template-columns: 1fr 84px auto; gap: 8px; }
+  .mob-only { display: none; }
+
+  @media (max-width: 700px) {
+    header.bar .in { padding: 12px 16px; }
+    nav.tabs { display: none; }
+    main { padding: 14px 14px 90px; }
+    .pagehead .desc { display: none; }
+    .grid { grid-template-columns: 1fr; gap: 14px; }
+    .grid .add { order: 2; }
+    .mob-only { display: inline-flex; }
+    .desk-only { display: none; }
+    .f-manual, .f-break { display: none; }
+    .gig { grid-template-columns: 1fr 130px; }
+    .bottombar { display: flex; position: fixed; left: 0; right: 0; bottom: 0; background: rgba(7,29,51,.97); border-top: 1px solid var(--line); padding: 8px 0 14px; z-index: 6; }
+    .bottombar a { flex: 1; text-align: center; color: var(--muted); text-decoration: none; font-size: 11px; font-weight: 600; }
+    .bottombar a svg { display: block; margin: 0 auto 3px; width: 22px; height: 22px; }
+    .bottombar a.on { color: var(--sky); }
+  }
+</style></head>
+<body>
+<header class="bar"><div class="in">
+  <div class="logo"><svg viewBox="0 0 24 24"><ellipse cx="6.5" cy="19" rx="4.5" ry="3" transform="rotate(-12 6.5 19)" fill="#fff"/><rect x="10.5" y="4.5" width="2" height="15" fill="#fff"/><path d="M12.5 4.5 C18 2.5 22 5.5 21 12 C18 8.5 14 9.5 12.5 11Z" fill="#5f9acf"/></svg>Setlist Creator</div>
+  <nav class="tabs"><a class="on" href="#">Builder</a><a href="#">Setlists</a><a href="#">Import albums</a></nav>
+</div><div class="checker"></div></header>
+
+<main>
+  <div class="pagehead">
+    <div><h1>Setlist builder</h1><div class="muted desc" style="margin-top:6px">Add songs from your albums, manual songs and breaks.</div></div>
+    <span class="saved">● Saved</span>
+  </div>
+
+  <div class="grid">
+    <section class="card add">
+      <h2 class="desk-only">Add to setlist</h2>
+      <div class="seg mob-only" style="margin-bottom:14px"><span class="on">Album song</span><span>Manual song</span><span>Break</span></div>
+      <div class="f-album">
+        <h3 class="sub-h desk-only">From album</h3>
+        <label class="lbl">Search songs</label>
+        <input class="input" value="sk" placeholder="Type to search across all albums…">
+        <ul class="items results">
+          <li class="item"><span class="title">Skankin' at Midnight<span class="sub">Off the Beat · 3:41</span></span><button class="btn sm">+ Add</button></li>
+          <li class="item dim"><span class="title">Skyline Stomp<span class="sub">Off the Beat · 2:58 · already in setlist</span></span><button class="btn sm ghost">+ Add</button></li>
+          <li class="item"><span class="title">Brass Skeleton<span class="sub">Checkerboard Nights · 4:05</span></span><button class="btn sm">+ Add</button></li>
+        </ul>
+      </div>
+      <div class="f-manual">
+        <h3 class="sub-h">Manual song</h3>
+        <div class="pair"><input class="input" placeholder="Song title"><input class="input" placeholder="mm:ss"><button class="btn">+ Add</button></div>
+      </div>
+      <div class="f-break">
+        <h3 class="sub-h">Break</h3>
+        <div class="pair"><input class="input" value="Break"><input class="input" value="15:00"><button class="btn">+ Add</button></div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px"><h2 style="margin:0">Current setlist</h2><button class="btn sm primary">Print view</button></div>
+      <div class="gig">
+        <div><label class="lbl">Venue</label><input class="input" value="Kulturzentrum Hafen"></div>
+        <div><label class="lbl">Gig date</label><input class="input" value="14.02.2027"></div>
+      </div>
+      <ul class="items">
+        <li class="item"><span class="grip">⋮⋮</span><span class="no">1</span><span class="title">Skyline Stomp</span><span class="dur">2:58</span></li>
+        <li class="item"><span class="grip">⋮⋮</span><span class="no">2</span><span class="title">Checkerboard Nights</span><span class="dur">3:47</span></li>
+        <li class="item"><span class="grip">⋮⋮</span><span class="no">3</span><span class="title">Rudie on the Run</span><span class="dur">3:12</span></li>
+        <li class="item brk"><span class="grip">⋮⋮</span><span class="no"></span><span class="title">Break</span><span class="dur">15:00</span></li>
+        <li class="item"><span class="grip">⋮⋮</span><span class="no">4</span><span class="title">Trombone Riot</span><span class="dur">4:20</span></li>
+        <li class="item"><span class="grip">⋮⋮</span><span class="no">5</span><span class="title">Last Bus Home</span><span class="dur">3:05</span></li>
+      </ul>
+      <div class="foot total"><span class="muted">5 songs · 1 break</span><span class="big">32:22</span></div>
+    </section>
+  </div>
+</main>
+
+<nav class="bottombar">
+  <a class="on" href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h10M4 18h7"/><circle cx="18" cy="17" r="3"/></svg>Builder</a>
+  <a href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 9h8M8 13h8M8 17h5"/></svg>Setlists</a>
+  <a href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 4v11m0 0-4-4m4 4 4-4M5 20h14"/></svg>Import</a>
+</nav>
+<div class="mock-label">Chosen: layout A, all forms visible on desktop</div>
+</body></html>
+

@@ -2,148 +2,244 @@
 
 See proposal.md for the motivation. Current state of the Web UI (`src/SetlistCreator.Web`):
 
-- **No Bootstrap is shipped.** `wwwroot/` holds only `app.css`, `app.js` and `favicon.png`. `app.css` (about 370 lines) is a hand-written subset of Bootstrap class names (`.row`, `.col-md-6`, `.btn-*`, `.form-control`, `.list-group`, `.table`, `.alert-*`, spacing and flex utilities) with hard-coded colours. Some classes used in markup are not defined at all (for example `small`, `p-0`, `mb-0`, `mt-4`, `ps-4`, `btn-link`, `text-decoration-none`, `text-danger`).
-- **Layout** is the Blazor template: `MainLayout.razor` holds a `.sidebar` (gradient) with `NavMenu`, plus `<main><article class="content px-4">`. `NavMenu.razor` has a checkbox `navbar-toggler` and an inline `onclick` that clicks it, and icons as SVG data URIs in `NavMenu.razor.css`. The sidebar becomes a top block below 641 px.
-- **Pages** use inline styles in a few places (`Home.razor`: search result list `max-height:240px`, greyed-out `<option>` colour, `style="flex:1"` on break lines; the same `flex:1` in `PrintSetlist.razor`). No page except `PrintSetlist` has a scoped stylesheet.
-- **Print View**: `PrintSetlist.razor.css` holds the screen preview, the `@media print` A4 rules and the `body.setlist-print-sizing` rules that `window.setlistPrint` (`app.js`) turns on before measuring. `MainLayout.razor.css` hides `.sidebar`/`.top-row` in print. The fitting script measures in the *screen* layout, where the sheet takes the content column's width (window width minus the 250 px sidebar), not the printed 180 mm.
-- `App.razor` links `app.css` and the generated `SetlistCreator.Web.styles.css` (scoped CSS bundle) through `@Assets[...]`.
+- **No Bootstrap is shipped.** `wwwroot/` holds only `app.css`, `app.js` and `favicon.png` (plus `images/surfits-logo.png`, added for this change). `app.css` (about 370 lines) is a hand-written subset of Bootstrap class names (`.row`, `.col-md-6`, `.btn-*`, `.form-control`, `.list-group`, `.table`, `.alert-*`, spacing and flex utilities) with hard-coded colours. Some classes used in markup are not defined at all (for example `small`, `p-0`, `mb-0`, `mt-4`, `ps-4`, `btn-link`, `text-decoration-none`, `text-danger`).
+- **Layout** is the Blazor template: `MainLayout.razor` holds a `.sidebar` (gradient) with `NavMenu`, plus `<main><article class="content px-4">`. `NavMenu.razor` has the brand "Setlist Creator", a checkbox `navbar-toggler` with an inline `onclick`, and icons as SVG data URIs in `NavMenu.razor.css`.
+- **Pages**:
+  - Inline styles in a few places: in `Home.razor`, the search result list `max-height:240px`, the greyed-out `<option>` colour and `style="flex:1"` on break lines; the same `flex:1` in `PrintSetlist.razor`.
+  - No page except `PrintSetlist` has a scoped stylesheet.
+  - The builder's forms are ordered Album songs, Break, Manual song.
+  - Tab titles: `Home` "Setlist Creator", `Setlists` "Manage Setlists", `ImportAlbums` "Import Albums", `Error` "Error"; `NotFound` has none.
+- **Reordering** happens only in the page: `Home.razor` `OnDrop` removes the dragged item from `setlist.Items` and inserts it before the drop target, then calls `AutoSave()`. Neither `Setlist` nor `ISetlistService` has a move or reorder operation, and no test covers reordering.
+- **Print View**:
+  - `PrintSetlist.razor.css` holds the screen preview, the `@media print` A4 rules and the `body.setlist-print-sizing` rules that `window.setlistPrint` (`app.js`) turns on before measuring. `MainLayout.razor.css` hides `.sidebar`/`.top-row` in print.
+  - The fitting script measures in the *screen* layout, where the sheet takes the content column's width, not the printed 180 mm.
+  - The sheet inherits the body font and colour today. With a dark base, that inheritance would print light text, so the sheet must be pinned.
+  - The sheet shows no app name.
+- **Scoped CSS**: selectors in a `.razor.css` file get the component's scope attribute on their last element. The `html, body { margin: 0 }` rule in `PrintSetlist.razor.css` therefore never matches, so global print rules belong in `app.css`.
 - There are no UI tests. CI runs `dotnet build`, `dotnet test` and `openspec validate --all`.
 
-This change touches only the Web project's markup and styles. It changes no domain behaviour, adds no glossary terms (app bar and navigation buttons are UI chrome, not domain language) and adds no new feature folder.
+The navigation labels "Builder", "Setlists" and "Import albums" are short labels for the glossary's pages (Setlist Builder, Manage Setlists, Import Albums). The app name "Surfits Setlists" is a product name, not a domain term. The glossary is therefore unchanged (see proposal.md, Impact, for issue #7's dummy album name).
 
 ## Goals / Non-Goals
 
 **Goals:**
-- One token file that drives every colour, font, spacing and radius, so that the surfits.de values can be dropped in later without touching component styles.
-- A layout without a sidebar, with always-visible navigation buttons, usable from 360 px to 1920 px.
-- The three pages restyled and usable on a phone. Behaviour as in the specs, apart from the deltas in this change.
-- A printed A4 sheet that is unchanged, and font fitting that no longer depends on the window width.
+- One token file that drives every colour, font, spacing and radius.
+- The chosen mockup layout, with permanent navigation and usable from 360 px to 1920 px.
+- On wide screens the builder shows the current setlist and all three add forms at once.
+- Reordering that works by touch and keyboard, with the move rule in the domain model.
+- The UI name "Surfits Setlists" everywhere.
+- The printed A4 sheet stays unchanged, and font fitting no longer depends on the window width.
 
 **Non-Goals:**
 - Adopting a CSS framework or a CSS build step.
-- New features, touch reordering, quick mobile editing, dark mode (tokens are structured so a theme can be added later, but none is built).
-- Restructuring the Web project into feature folders (not part of this change; that would be its own refactoring issue).
+- Other new features (the mockup's "● Saved" indicator and "5 songs · 1 break" count are not built), a light theme.
+- Renaming code, projects, namespaces, the repo or Azure resources.
+- Restructuring the Web project into feature folders (that would be its own refactoring issue).
 - UI or visual regression test infrastructure.
 
 ## Decisions
 
-### D1. Layout option: TBD, see mockups
+### D1. Layout: app bar with navigation buttons on wide screens, bottom tab bar on phones (chosen)
 
-Sebastian picks the navigation and layout structure from at least three example layouts (screenshots) before task group 4 is built. All options share the following, which the specs already fix:
-- no sidebar, no hamburger toggler;
-- a top app bar with the brand "Setlist Creator" and the note icon, linking to `/`;
-- three always-visible navigation buttons with the existing labels and routes, the current one highlighted (`NavLink`, `Match="NavLinkMatch.All"` for `/`);
-- page content in a centred column, `max-width: var(--content-max-width)`;
-- all chrome hidden in print.
+Sebastian chose this layout from the mockups. The reference files are in this change folder:
+- `mockups/builder-desktop.png` and `mockups/builder-mobile.png` (screenshots);
+- `mockups/builder.html` with `mockups/shared.css` (static HTML, open it in a browser and resize it).
 
-Candidate options for the mockups (suggestions, not decisions):
-- **A. App bar plus bottom tab bar.** From 768 px up, the buttons sit in the app bar, right-aligned. Below 768 px, a fixed bottom bar holds three icon-and-label buttons (thumb reach, room for a later mobile editing action).
-- **B. Segmented control under the app bar.** A sticky full-width row of three pill buttons (segmented control) under the brand bar at every width. Simple, and the same at every width.
-- **C. Floating pill bar.** A rounded floating button bar, centred at the bottom of the viewport at every width, with the brand bar on top. The most "app-like" look.
+The mockup is the visual reference for spacing, shapes and colours. **The specs win where they differ.** These items in the mockup are corrected or extended:
+- It shows the brand as a note icon and "Setlist Creator". The brand is the SURFITS wordmark followed by "Setlists" (D10).
+- It shows grip handles only. The ▲/▼ move buttons (D9) and the remove (✕) button are **additions to the mockup**.
+- It shows no album/song drop-downs. They stay, and show when the search is empty.
+- Its sample break lasts 15:00. The default stays 1:00.
+- "● Saved" and "5 songs · 1 break" are not built.
 
-A layout that hides the navigation behind a start screen or a menu would not satisfy the "Navigation Menu" delta. If Sebastian prefers such a layout, the delta has to change.
-
-Implementation rules that hold for any option:
-- `NavMenu.razor` renders the brand-free `<nav>` with the three `NavLink`s once. `MainLayout.razor` places the brand and `NavMenu`. One `<nav>` landmark, with its placement done by CSS (no second copy of the links for mobile).
-- The checkbox toggler, the inline `onclick` and the `.nav-scrollable`/`.top-row` template styles are removed.
-- The icons stay inline SVG (Bootstrap Icons, MIT, as today) in `NavMenu.razor.css`, coloured with `currentColor` or a token.
-- A fixed bar reserves its space: `main` gets matching padding, `env(safe-area-inset-bottom)` is respected, and `App.razor`'s viewport meta gets `viewport-fit=cover`. `#blazor-error-ui` is lifted above a fixed bottom bar (z-index and offset), so the "Responsive Layout" scenario holds.
-
-When the option is chosen, the "Navigation Menu" delta gets its placement sentence made specific, and tasks 4.x are refined.
+Structure:
+- **App bar** (`MainLayout.razor`), sticky at the top, translucent deep navy:
+  - The brand on the left: `<img src="images/surfits-logo.png" alt="Surfits">` followed by the text "Setlists" (Lora, uppercase), both inside one link to `/`. The logo is 541×88 px, white lettering and an 8-ball on a transparent background, made for the navy base.
+  - The checker stripe (`.checker`, 8 px, `repeating-linear-gradient`) along its lower edge.
+- **Navigation** (`NavMenu.razor`): one `<nav>` with three `NavLink`s ("Builder" with `Match="NavLinkMatch.All"`, "Setlists", "Import albums"), each with an inline SVG icon (the mockup's stroke icons, `currentColor`) and a label. The narrow label of the third entry is "Import": two `<span>`s toggled by CSS, so that there is still only one set of links.
+- **Placement**, by CSS on the same `<nav>`:
+  - From 768 px up: pill buttons in the app bar to the right of the brand. The active button gets the accent-soft background and an accent outline. Icons are hidden.
+  - Below 768 px: a fixed bottom tab bar. Each entry has the icon above the label and is at least 44 px high. The active entry is in the accent text colour. The app bar keeps only the brand, with the logo at `--logo-height-narrow`.
+- **Fixed-bar offsets**: below 768 px, `main` gets `padding-bottom: calc(var(--tab-bar-height) + env(safe-area-inset-bottom))`. The tab bar's own padding includes `env(safe-area-inset-bottom)`, and `App.razor`'s viewport meta gets `viewport-fit=cover`. `#blazor-error-ui` sits above the tab bar (`bottom` offset and higher `z-index`). It keeps its light yellow look. The reconnect dialog is a modal `<dialog>` and is drawn above everything.
+- Removed: `.sidebar`, the checkbox toggler, the inline `onclick`, `.nav-scrollable`, `.top-row`, the note icon and the template nav styles.
+- **Content column**: `main` centred, `max-width: var(--content-max-width)`, padding `--space-5` (wide) and `--space-3` (narrow).
 
 ### D2. CSS approach: keep hand-written CSS, organise it around tokens (no Bootstrap)
 
 Options considered:
-- *Add real Bootstrap 5 and theme it with its CSS variables*: brings a 200 KB+ dependency and a second naming system for the few components the app uses, and theming Bootstrap toward an external brand fights its defaults.
+- *Add real Bootstrap 5 and theme it with its CSS variables*: brings a 200 KB+ dependency and a second naming system for the few components the app uses. A dark, pill-shaped brand look fights Bootstrap's defaults.
 - *Tailwind or another utility framework*: needs a Node build step in a .NET-only repo and CI.
-- *Keep hand-written CSS* (chosen): the markup already uses Bootstrap-style class names, so existing classes can be restyled with almost no markup churn. There is no dependency and no build step, and it is small enough to own.
+- *Keep hand-written CSS* (chosen): the markup already uses Bootstrap-style class names, so they can be restyled with little markup churn. There is no dependency and no build step, and it is small enough to own.
 
-Rules:
-- **`wwwroot/tokens.css`** (new): only `:root` custom properties (D3). It is linked in `App.razor` before `app.css`.
-- **`wwwroot/app.css`**: global base (reset, typography, links, focus ring), shared components (`.btn*`, `.form-*`, `.list-group*`, `.table*`, `.alert*`, `.card`, `.import-list*`, `.drag-*`, `.setlist-break-line`) and the utilities actually used. It is ordered in those sections, and every value comes from a token.
-- **Scoped `*.razor.css`** for layout and page-specific rules: `MainLayout.razor.css` (shell, app bar, content column, print hiding), `NavMenu.razor.css` (navigation buttons), new `Home.razor.css`, `Setlists.razor.css` and `ImportAlbums.razor.css` (page layout and the former inline styles), `PrintSetlist.razor.css` (unchanged ownership). Child component elements (`NavLink`, `InputDate`) need `::deep`.
-- **No colour, font or pixel literals outside `tokens.css`**, except in the print sheet rules in `PrintSetlist.razor.css` (D6) and `0`/`1px` borders. A reviewer can check this by searching for `#` and `rgb(` in the CSS files.
-- **No inline `style=` attributes** in the pages. They move to classes.
-- **Utility audit**: every class used in a `.razor` file is either defined in `app.css` or a scoped file, or removed from the markup. Dead classes in `app.css` (`.ps-3`, `.navbar`, `.container-fluid`, `.darker-border-checkbox` and similar) are deleted.
+Where the styles live:
+- **`wwwroot/tokens.css`** (new): only `:root` custom properties (D3), with the breakpoint constants (D4) in a comment. Linked in `App.razor` before `app.css`.
+- **`wwwroot/app.css`**, in sections:
+  - `@font-face` (D8);
+  - global base: body background gradient, typography, the uppercase Lora headings, links, the `:focus-visible` ring, global `@media print` rules for `html`/`body` (D6);
+  - shared components: `.btn*` as pills, `.btn-icon` (square icon buttons for ▲/▼/✕), `.form-*`, `.list-group*`, `.table*`, `.alert*`, `.panel` (the mockup's card), `.segmented` (the switch), `.import-list*`, `.drag-*`, `.setlist-break-line`, `.visually-hidden`;
+  - the utilities that are actually used.
+- **Scoped `*.razor.css`** for layout and page-specific rules: `MainLayout.razor.css` (shell, app bar, checker stripe, content column, print hiding), `NavMenu.razor.css` (buttons and tab bar), new `Home.razor.css`, `Setlists.razor.css` and `ImportAlbums.razor.css`, and `PrintSetlist.razor.css`. Child component elements (`NavLink`, `InputDate`) need `::deep`.
+- **No colour or font literals outside `tokens.css`**, except:
+  - the pinned print sheet rules (D6);
+  - the global print reset in `app.css`;
+  - the checker stripe's pure black and white (`#fff`/`#111`).
 
-### D3. Design tokens (values provisional until Sebastian confirms the surfits.de look)
+  A reviewer checks this by searching for `#` and `rgb(`.
+- **No inline `style=` attributes** in the pages.
+- **Utility audit**: every class used in a `.razor` file is defined, or it is removed from the markup. Classes that nothing uses any more are deleted.
 
-I can't read www.surfits.de from here, so no brand value below is presented as Surfits'. The **provisional** value of each token is the colour or font the app uses today, so that the first build looks familiar and nothing is invented. When Sebastian supplies the brand colours and fonts (proposal Open Question 2), only the values in `tokens.css` change. Each token gets a short comment saying what it is for.
+### D3. Design tokens (derived from surfits.de, confirm in review)
 
-| Token | Purpose | Provisional value (source) |
-|---|---|---|
-| `--color-bg` | page background | `#ffffff` |
-| `--color-surface` | cards, panels | `#ffffff` |
-| `--color-surface-alt` | striped rows, subtle panels | `#f5f6f8` (close to today's stripes and hover) |
-| `--color-text` | body text | `#212529` (today) |
-| `--color-text-muted` | secondary text, Duplicate Song Marker | `#6c757d` (today, 4.7:1 on white) |
-| `--color-border` | borders, dividers | `#dee2e6` (today) |
-| `--color-primary` / `--color-primary-hover` / `--color-on-primary` | primary buttons, active navigation | `#1b6ec2` / `#1761aa` / `#ffffff` (today) |
-| `--color-accent` | highlights, selected list item edge | to confirm (Surfits accent); provisional = primary |
-| `--color-highlight` | selected/active list item background | `#e8f0fe` (today) |
-| `--color-app-bar-bg` / `--color-app-bar-text` | app bar (and nav bar) | `#052767` / `#ffffff` (today's sidebar start colour) |
-| `--color-danger`, `--color-danger-bg`, `--color-danger-text` | remove/delete, error alert | `#dc3545`, `#f8d7da`, `#842029` (today) |
-| `--color-success`, `--color-success-bg`, `--color-success-text` | "Imported ✓", success alert | `#198754`, `#d1e7dd`, `#0f5132` (today) |
-| `--color-focus` | focus ring | `#258cfb` (today) |
-| `--font-family-base` / `--font-family-heading` | body / headings | system stack `system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif` for both (to confirm) |
-| `--font-size-sm/base/lg/xl/2xl` | type scale | `0.875rem / 1rem / 1.25rem / 1.5rem / 2rem` |
-| `--font-weight-normal/semibold/bold` | weights | `400 / 600 / 700` |
-| `--line-height-base` | body line height | `1.5` |
-| `--space-1 … --space-6` | spacing scale (4 px base) | `0.25 / 0.5 / 0.75 / 1 / 1.5 / 2rem` |
-| `--radius-sm/md/lg` | corner radii | `0.25 / 0.375 / 0.75rem` |
-| `--shadow-sm/md` | card and bar elevation | `0 1px 2px rgb(0 0 0 / .08)` / `0 4px 12px rgb(0 0 0 / .12)` |
-| `--control-min-height` | buttons and inputs on narrow screens | `44px` |
-| `--content-max-width` | centred content column | `1200px` |
-| `--app-bar-height` | app bar height, for offsets | `3.5rem` |
+Sebastian read these values off www.surfits.de in a browser. They are *derived from surfits.de, to confirm in review*. A contrast check (WCAG 2.x relative luminance) against the composited backgrounds gave the following:
+- The panel is `rgba(11,54,96,.78)`. Over the page gradient it composites to about `#0b335a` at the dark end and `#0f3862` at the light end.
+- The break row (accent at 16 % over the panel) is about `#1c4873`.
+- Every ratio below is the worst case, the light end of the gradient.
 
-Webfonts: none until Sebastian names one. If one is chosen, it is self-hosted as `woff2` under `wwwroot/fonts/` with its licence file. No Google Fonts or other CDN (privacy, and no external requests from the app).
+| Token | Value | Use | Contrast (worst case) |
+|---|---|---|---|
+| `--color-bg-start` / `--color-bg-end` | `#1b4167` / `#0a2846` | page background (radial gradient, light at the top) | – |
+| `--color-surface` | `rgba(11, 54, 96, .78)` | panels (cards) | – |
+| `--color-surface-deep` | `#071d33` | inputs, segmented switch track, app bar and tab bar (at .92 to .97 opacity) | – |
+| `--color-text` | `#eef2f6` | body text | 10.6:1 on panel |
+| `--color-text-muted` | `#9db2c8` | labels, secondary text, durations, Duplicate Song Marker, drag grip, ▲/▼ icons | 5.5:1 on panel, 4.8:1 on page |
+| `--color-placeholder` | `#6f88a3` | input placeholders (on `--color-surface-deep` only) | 4.65:1 on input |
+| `--color-border` | `rgba(255, 255, 255, .09)` | dividers (decorative only) | – |
+| `--color-input-border` | `#6a87a6` | form field and icon-button borders (**adjusted**: `.09` white is only 1.3:1, and a control boundary needs 3:1) | 3.2:1 on panel |
+| `--color-accent` | `#5f9acf` | primary button fill, active switch segment, focus ring, outline-button border | navy text on it 5.7:1; 4.0:1 against the panel (passes 3:1 for UI) |
+| `--color-accent-soft` | `rgba(95, 154, 207, .16)` | active nav pill, break row background | – |
+| `--color-accent-text` | `#8cbbe3` | accent-coloured *text*: panel headings (h2), outline-button labels, break name and duration, active tab bar entry (**adjusted**: `#5f9acf` as text is only 4.0:1 on the panel and 3.2:1 on the break row) | 5.9:1 on panel, 4.65:1 on break row |
+| `--color-on-accent` | `#071d33` | text on accent fills | 5.7:1 |
+| `--color-danger` | `#e0645c` | danger button border and fill | 3.5:1 (UI) |
+| `--color-danger-text` | `#f2938c` | danger text: ✕ and delete labels, error alert text (**adjusted**: `#e0645c` as text is 3.5:1) | 5.3:1 on panel, 4.7:1 on page |
+| `--color-success` | `#5cc28a` | "Imported ✓", success alert text | 5.4:1 on panel |
+| `--font-family-heading` | `"Lora", Georgia, serif` | h1 to h3, brand text, total duration. Uppercase, `letter-spacing: .06em`, weight 500 | – |
+| `--font-family-base` | `"Open Sans", "Segoe UI", Arial, sans-serif` | everything else | – |
+| `--font-size-sm/base/lg/xl/2xl` | `0.8125rem / 1rem / 1.125rem / 1.375rem / 1.75rem` | type scale (inputs at least 1rem) | – |
+| `--font-weight-normal/semibold/bold` | `400 / 600 / 700` | – | – |
+| `--line-height-base` | `1.5` | – | – |
+| `--space-1 … --space-6` | `0.25 / 0.5 / 0.75 / 1 / 1.5 / 2rem` | spacing scale | – |
+| `--radius-sm` / `--radius-md` / `--radius-lg` / `--radius-pill` | `6px / 8px / 12px / 999px` | icon buttons, badges / inputs / panels / buttons, nav pills, switch | – |
+| `--shadow-panel` | `0 10px 30px rgba(0, 0, 0, .25)` | panels | – |
+| `--control-min-height` | `44px` | controls on narrow screens (also the ▲/▼/✕ width there) | – |
+| `--content-max-width` | `1200px` | content column | – |
+| `--app-bar-height` / `--tab-bar-height` | `3.5rem / 4rem` | offsets | – |
+| `--logo-height` / `--logo-height-narrow` | `32px / 20px` | wordmark height (about 197 px and 123 px wide) | – |
+
+The Duplicate Song Marker uses `--color-text-muted` instead of the mockup's dimmer `#6f88a3` (3.25:1, fails). It stays distinguishable from the normal `--color-text` rows. Muted text on the break row is 4.3:1, which fails, so the break row's name and duration use `--color-accent-text`. The final contrast check (task 8.4) re-measures in the browser.
 
 ### D4. Responsive breakpoints
 
-Custom properties don't work inside `@media`, so the two breakpoints are constants, documented in a comment in `tokens.css` and used literally in media queries (mobile-first, `min-width`):
-- **narrow**: below 768 px. Single column, `--control-min-height` applied, Manage Setlists as cards.
-- **medium**: `@media (min-width: 768px)`. Manage Setlists as a table. Builder panels still stacked.
-- **wide**: `@media (min-width: 1024px)`. Builder panels side by side (`grid-template-columns: 1fr 1fr`).
+Custom properties don't work inside `@media`, so the breakpoints are constants, documented in `tokens.css` and written literally in mobile-first `min-width` queries:
+- **narrow**: below 768 px.
+  - Bottom tab bar, brand-only app bar, `--control-min-height`.
+  - Manage Setlists as cards.
+  - Builder with the setlist first and the add-form switch, item rows with the duration as a second line (D9), drag handle hidden.
+- **medium**: `@media (min-width: 768px)`.
+  - Navigation buttons in the app bar, Manage Setlists as a table.
+  - The builder still has the setlist first and the switch, because the one-row add forms need more than half of a 768 px screen.
+  - Item rows on one line, drag handle shown.
+- **wide**: `@media (min-width: 1024px)`. Builder in two columns (`grid-template-columns: 5fr 7fr`, add panel left), switch hidden, all forms shown.
 
-Navigation placement per width follows the chosen layout option (D1). Manual checks run at 360, 390, 768, 1024 and 1440 px.
+Manual checks run at 360, 390, 768, 1024, 1440 and 1920 px.
 
 ### D5. How the pages map to the new layout
 
-| Page | Navigation button | Layout in this change |
-|---|---|---|
-| Setlist Builder `/` | "Setlist Builder" (exact match) | Two `.panel` cards (song picker, "Current setlist") in a CSS grid. Stacked below 1024 px, picker first (proposal Open Question 3). The "Print view" button stays in the "Current setlist" panel header. The search result list scrolls inside its panel (class instead of inline `max-height`). Break lines lose the inline `flex:1`. The greyed-out `<option>` uses a class with `--color-text-muted`. |
-| Manage Setlists `/setlists` | "Manage Setlists" | Below 768 px, the same `<table>` markup is shown as cards, with CSS only: rows `display: grid`, each `<td>` carries `data-label="<column>"` shown through `::before`, and the `<thead>` row becomes a horizontal, wrapping sort bar with the existing header buttons. No change to `@code`, so sorting and editing stay identical. |
-| Import Albums `/import` | "Import Albums" | Source buttons as a wrapping segmented group. The artist search input and button stack below 768 px. Lists keep `.import-list` restyled with tokens. |
-| Print View `/print/{id}` | none (unchanged) | App chrome on screen, print controls restyled. See D6. |
-| Not Found, Error | none | Restyled through the base styles only. |
+| Page | Navigation entry | Tab title | Layout |
+|---|---|---|---|
+| Setlist Builder `/` | "Builder" (exact match) | "Surfits Setlists" | Heading "Surfits Setlists" and the intro text (the intro is hidden below 768 px, as in the mockup). Two `.panel`s in a grid, see D7. **Add panel** (heading "Add to setlist" on wide screens): album song form (search box, scrolling result list with "Add" buttons, or album/song drop-downs with "Add selected song"), then "Manual song" and "Break" as compact one-row forms (`grid-template-columns: 1fr 5.5rem auto`: title or name, `mm:ss`, button). These have small uppercase sub-headings and their labels ("Song title", "Break name", "Duration (mm:ss)") kept for screen readers through `.visually-hidden`, with placeholders shown. Button texts stay as specified ("Add manual song", "Add break"). **Current setlist panel**: header row with "Current setlist" and "Print view", a venue/date grid, the item list (D9), and the total, shown with the specified text and the value large in Lora. |
+| Manage Setlists `/setlists` | "Setlists" | "Manage Setlists · Surfits Setlists" | From 768 px a table restyled with tokens. Below 768 px the same `<table>` is shown as cards, with CSS only: rows `display: grid`, each `<td>` carries `data-label="<column name>"` shown through `::before`, and the `<thead>` row becomes a wrapping sort bar with the existing header buttons. No change to `@code`. |
+| Import Albums `/import` | "Import albums" (narrow: "Import") | "Import Albums · Surfits Setlists" | Source buttons as a `.segmented` group. The artist input and the Search button sit in one row and stack below 768 px. `.import-list` rows restyled, "Imported ✓" in the success colour. |
+| Print View `/print/{id}` | none (unchanged) | "{venue} — Print" (unchanged) | App chrome on screen, the controls restyled as pills, and the preview list on a panel. See D6. |
+| Not Found | none | "Not Found · Surfits Setlists" (new `<PageTitle>`) | Base styles only. |
+| Error | none | "Error · Surfits Setlists" | Base styles only. |
 
-`FocusOnNavigate` keeps selecting `h1`. Every routable page that has an `h1` keeps it.
+`FocusOnNavigate` keeps selecting `h1`. Every routable page keeps its `h1`.
 
 ### D6. Print View: affected on screen only, printed sheet pinned
 
-- The new chrome classes (app bar, navigation) are hidden in `@media print` in `MainLayout.razor.css`, and the content column loses padding and `max-width` in print. This replaces today's `.sidebar`/`.top-row` rule.
-- `PrintSetlist.razor.css` pins the sheet's typography in both `@media print` and `body.setlist-print-sizing`: `font-family: "Helvetica Neue", Helvetica, Arial, sans-serif`, `color: #000`, `background: #fff`, and the existing header sizes and `#444`/`#ccc` greys. These are the only literals allowed outside `tokens.css`, because the sheet must not change when the brand tokens do.
-- In `body.setlist-print-sizing` the `.setlist-print-page` gets `width: 180mm` (210 mm minus 2 × 15 mm margins), so the measurement in `app.js` sees the printed line width. This only adds a CSS rule; `app.js` is unchanged.
-- The `list-group` restyle in `app.css` must not leak into the printed list. The print rules in `PrintSetlist.razor.css` already override borders and padding; the before/after PDF check (task 6.3) proves it.
+- `MainLayout.razor.css` `@media print`: hide the app bar (logo, brand, checker stripe) and the navigation (app bar buttons and tab bar), and remove the content padding, `max-width` and the bottom padding reserved for the tab bar.
+- `app.css` global `@media print { html, body { background: #fff; color: #000; } }`, so that the dark base never reaches the paper, even where a browser prints backgrounds.
+- `PrintSetlist.razor.css` pins the sheet in both `@media print` and `body.setlist-print-sizing`:
+  - `font-family: "Helvetica Neue", Helvetica, Arial, sans-serif`, `color: #000`, `background: #fff`;
+  - `text-transform: none; letter-spacing: normal` on `.setlist-print-header h2`, which the base heading style would otherwise make uppercase;
+  - the existing header sizes and the `#444`/`#ccc` greys.
+- In `body.setlist-print-sizing`, `.setlist-print-page` gets `width: 180mm`, so the measurement in `app.js` sees the printed line width. `app.js` is unchanged.
+- No logo and no app name on the sheet (there was none before either). The tab title stays "{venue} — Print", because Chrome and Edge print the title in the page header when headers are on.
+- The before/after PDF comparison (tasks 1.2 and 7.2) proves the sheet is unchanged.
 
-### D7. Behaviour and code stay put
+### D7. Builder add-form switch (UI state in `Home.razor`)
 
-No `@code` block changes, except where markup needs a class value. `data-label` attributes are static strings that equal the column names. The specs that this change doesn't modify (`album-import`, the rest of `setlist-builder` and `setlist-management`) must keep holding. The manual checks walk their scenarios at phone width.
+- `Home.razor` gets a private enum `AddForm { AlbumSong, ManualSong, Break }`, a field `visibleAddForm = AddForm.AlbumSong` and a `ShowAddForm(AddForm)` method.
+- The switch renders three `<button type="button" aria-pressed="…">` inside `.segmented`.
+- Each form wrapper gets the class `add-form--hidden` unless it is the visible one. `Home.razor.css` applies `display: none` to that class only below 1024 px. From 1024 px the switch is hidden and every form is shown.
+- No switch handler touches the Setlist or calls `AutoSave`. Form fields keep their bound values, because hidden forms are still rendered, only not displayed.
+- The order of the panels on narrow screens (setlist first) is done with CSS `order` on the grid items. The DOM order stays add panel first and setlist second, which matches the wide layout. On narrow screens the Tab order follows the DOM, not the visual order. That is accepted, and noted for the review.
+
+### D8. Fonts: self-hosted woff2, no CDN
+
+- Lora 500 and 600, Open Sans 400, 600 and 700, latin subset, `woff2`, under `wwwroot/fonts/`, each with its SIL Open Font License text (`OFL-Lora.txt`, `OFL-OpenSans.txt`). The lead fetches the files (for example from the google-webfonts-helper download or the upstream repositories); agents have no web access.
+- `@font-face` rules at the top of `app.css` with `font-display: swap`.
+- Rejected: linking Google Fonts (the mockup's `@import`). It makes an external request to Google on every page load, which is a GDPR concern and breaks the "no external requests" rule.
+- If the files are missing, the fallback stacks (Georgia, Segoe UI, Arial) keep the app usable.
+
+### D9. Reordering with move buttons (addition to the mockup)
+
+**Domain.** The move rule belongs with the data it changes (coding guidelines section 2). `Setlist` gets:
+
+```csharp
+/// Moves the item at fromIndex so that it ends up at toIndex; the other items keep their relative order.
+public void MoveItem(int fromIndex, int toIndex)
+```
+
+- It throws `ArgumentOutOfRangeException` when either index is outside `0..Items.Count-1`.
+- `fromIndex == toIndex` is a no-op.
+- It mutates `Items` like every other Setlist change today (`Setlist` is a mutable class; `ISetlistService` and persistence are unchanged).
+- No up/down convenience methods: "up" is `MoveItem(i, i - 1)`, and keeping one method keeps one rule.
+- The existing drag and drop drop handler is changed to call `setlist.MoveItem(from, from < index ? index - 1 : index)`. This is the same arithmetic it does inline today, so both paths share the rule. The "Reordering By Drag And Drop" scenarios still hold.
+- Tests: `tests/SetlistCreator.Backend.Tests/SetlistTests.cs`, named as behaviour. Cases: moving up, moving down, to the first and the last position, same index, out-of-range indices, a Break moving like a Song.
+
+**Web** (`Home.razor`):
+- `MoveItemUp(int index)` and `MoveItemDown(int index)` call `setlist.MoveItem(...)` and then `AutoSave()`, the same path as the drop handler and `RemoveItem`.
+- Song numbers are computed at render time, so they update by themselves.
+- Each row has a `.btn-icon` group: ▲ (`aria-label="Move up"`, `title="Move up"`, `disabled` on index 0), ▼ (`aria-label="Move down"`, `disabled` on the last index), and the existing ✕.
+
+**Shown at every width.** On wide screens they are 32 px square, muted, next to ✕. They make reordering possible with the keyboard, which drag and drop never was.
+
+**Narrow rows** (below 768 px), to fit three 44 × 44 px buttons in a 360 px viewport (panel inner width about 300 px):
+- the grip is hidden;
+- the row is `number | name with the duration as a small muted second line | ▲ ▼ ✕`, as in the mockup's search result rows, and long names wrap;
+- Break rows use the same structure, with the break line style kept on the name.
+
+From 768 px rows are one line: grip, number, name, duration, buttons.
+
+**Focus**: after a move the list re-renders, and Blazor keeps the focused button element where the diff allows it. Re-focusing the moved item's button is not required by the spec, and not attempted.
+
+### D10. App name "Surfits Setlists" (UI text only)
+
+- App bar brand: the wordmark image (alt "Surfits") plus the text "Setlists". The band name is not repeated, and the brand reads as "Surfits Setlists".
+- Builder heading and tab title "Surfits Setlists". Other tab titles follow "{page name} · Surfits Setlists" (D5). The Print View is the exception.
+- A grep for "Setlist Creator" in `src/SetlistCreator.Web/Components` must return nothing (task 8.5).
+- Not renamed: `SetlistCreator.slnx`, project and namespace names, the repo, `README.md`, the Azure scripts and resources, and `AGENTS.md`.
+- The spec deltas update every baseline requirement that names visible text: app-navigation brand, builder title/heading, Manage Setlists title, Import Albums title.
 
 ## Risks / Trade-offs
 
-- [Restyled `.list-group`/`.btn` change the printed sheet] → Print typography is pinned in `PrintSetlist.razor.css`, and the tasks compare a before and an after PDF of the same Setlist.
+- [Scope grew with a functional addition (move buttons, `Setlist.MoveItem`)] → Sebastian asked for it explicitly, because reordering on phones is frequent. It is small: one domain method with tests, two handlers, markup. It is specified in its own requirement, so the reviewer can check it on its own. It raises the size from M to M+ but not to L.
+- [Changing `OnDrop` to use `MoveItem` breaks drag and drop] → Same arithmetic, covered by the domain tests. The drag and drop scenarios (A→C gives B, A, C, D; D→B gives A, D, B, C) are checked by hand on desktop (task 5.3).
+- [The dark base or uppercase headings leak into the printed sheet] → Global print reset in `app.css`, pinned sheet typography in `PrintSetlist.razor.css`, and a before/after PDF comparison.
 - [The 180 mm measuring width changes fitted font sizes for Setlists with long names] → This is intended (fitting now matches the printed width). The PDF comparison documents the difference.
-- [A fixed bottom bar, if chosen, covers content or the error banner] → Padding and safe-area offset on `main`, error banner offset. Manual check at 360 px with the banner forced visible.
-- [CSS-only cards in Manage Setlists hurt accessibility (a table shown as a grid)] → Keep the `<table>` semantics, and use `data-label` only for the visual label. Checked by navigating with the keyboard.
-- [Provisional tokens look "unbranded"] → Accepted. Swapping the values is isolated in `tokens.css`.
-- [Drag and drop reordering stays unusable on most phones] → Out of scope (proposal Open Question 4). Documented.
+- [The bottom tab bar covers content or the error banner] → Padding and safe-area offsets, the banner placed above the bar. Manual check at 360 px with the banner forced visible.
+- [The surfits.de-derived palette doesn't meet AA in some uses] → Text variants for accent and danger, a muted Duplicate Song Marker, a stronger input border. The contrast is re-measured in task 8.4.
+- [Narrow item rows get taller (two lines) and long setlists get longer on phones] → Accepted for reliable 44 px targets. Proposal Open Question 3.
+- [CSS-only cards in Manage Setlists hurt accessibility (a table shown as a grid)] → Keep the `<table>` semantics, and use `data-label` only for the visual label.
+- [Phone Tab order differs from the visual order (setlist first by CSS `order`)] → Accepted for this change. Noted for the architect and reviewer.
+- [The wordmark is 541×88 and gets blurry at 2× on phones] → Accepted for now. A 2× or SVG version can replace the file later.
 - [No UI tests, so regressions are only caught by hand] → Explicit manual check tasks per page and width. The reviewer runs the app.
 
 ## Migration Plan
 
-Pure front-end change, deployed with the normal deploy script (agents don't run it). Rollback is reverting the merge commit. No data or configuration migration.
+Front-end change plus one domain method, deployed with the normal deploy script (agents don't run it). Rollback is reverting the merge commit. No data or configuration migration: saved setlists are unaffected.
 
 ## Open Questions
 
-The blocking questions are listed in proposal.md (Open Questions). Of those, only the layout option (1) blocks a task group (4). The brand values (2) change only `tokens.css`. Questions 3 to 7 have proposed defaults that the tasks follow. If Sebastian picks a different answer, the affected task is adjusted.
+All open questions are in proposal.md and are to be confirmed in PR review. None of them blocks a task. Each has a proposed default that the tasks follow, and a different answer changes only a token value, a label or one CSS rule.
