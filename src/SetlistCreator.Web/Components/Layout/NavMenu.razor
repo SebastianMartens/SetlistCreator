@@ -1,34 +1,15 @@
-<div class="top-row ps-3 navbar navbar-dark">
-    <div class="container-fluid">
-        <a class="navbar-brand" href="">
-            <svg class="nav-logo" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" aria-hidden="true">
-                <ellipse cx="6.5" cy="19" rx="4.5" ry="3" transform="rotate(-12 6.5 19)" fill="white"/>
-                <rect x="10.5" y="4.5" width="2" height="15" fill="white"/>
-                <path d="M12.5 4.5 C18 2.5 22 5.5 21 12 C18 8.5 14 9.5 12.5 11Z" fill="white"/>
-            </svg>
-            Setlist Creator
-        </a>
-    </div>
-</div>
-
-<input type="checkbox" title="Navigation menu" class="navbar-toggler" />
-
-<div class="nav-scrollable" onclick="document.querySelector('.navbar-toggler').click()">
-    <nav class="nav flex-column">
-        <div class="nav-item px-3">
-            <NavLink class="nav-link" href="" Match="NavLinkMatch.All">
-                <span class="bi bi-house-door-fill-nav-menu" aria-hidden="true"></span> Setlist Builder
-            </NavLink>
-        </div>
-        <div class="nav-item px-3">
-            <NavLink class="nav-link" href="setlists">
-                <span class="bi bi-list-check" aria-hidden="true"></span> Manage Setlists
-            </NavLink>
-        </div>
-        <div class="nav-item px-3">
-            <NavLink class="nav-link" href="import">
-                <span class="bi bi-cloud-download-nav-menu" aria-hidden="true"></span> Import Albums
-            </NavLink>
-        </div>
-    </nav>
-</div>
+<nav class="nav-menu" aria-label="Main">
+    <NavLink class="nav-link" href="" Match="NavLinkMatch.All">
+        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 6h16M4 12h10M4 18h7" /><circle cx="18" cy="17" r="3" /></svg>
+        <span>Builder</span>
+    </NavLink>
+    <NavLink class="nav-link" href="setlists">
+        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2" /><path d="M8 9h8M8 13h8M8 17h5" /></svg>
+        <span>Setlists</span>
+    </NavLink>
+    <NavLink class="nav-link" href="import">
+        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 4v11m0 0-4-4m4 4 4-4M5 20h14" /></svg>
+        <span class="nav-label-wide">Import albums</span>
+        <span class="nav-label-narrow">Import</span>
+    </NavLink>
+</nav>

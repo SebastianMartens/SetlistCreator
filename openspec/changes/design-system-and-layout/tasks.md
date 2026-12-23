@@ -57,21 +57,21 @@ Run the app locally with `$env:Setlist__DatabasePath = "$env:TEMP\setlists-issue
 
 ## 6. App shell and navigation (design.md D1, D10)
 
-- [ ] 6.1 In `MainLayout.razor`, replace the sidebar with the sticky app bar:
+- [x] 6.1 In `MainLayout.razor`, replace the sidebar with the sticky app bar:
   - The bar is deep navy at .92 to .97 opacity, with **no `backdrop-filter`, `filter` or `transform`**.
   - The brand is a link to `/` holding `images/surfits-logo.png` (`alt="Surfits"`, explicit `width`/`height`, height `--logo-height`, `--logo-height-narrow` below 768 px) and the text "Setlists".
   - Add the checker stripe along the bar's lower edge and the centred content column.
   - Remove the note icon and "Setlist Creator".
 
   Verify: at 1440 px and 360 px the brand reads "SURFITS Setlists", the stripe is visible, and the brand links to `/`.
-- [ ] 6.2 In `NavMenu.razor`, render one `<nav>` with three `NavLink`s ("Builder" with `Match="NavLinkMatch.All"`, "Setlists", "Import albums", the narrow label "Import"), each with an inline SVG icon. Remove the checkbox toggler, the inline `onclick`, `.nav-scrollable`, `.top-row` and the template styles. Verify: there is no sidebar or toggler at any width; the current entry is highlighted on each page, and "Builder" only on `/` (also with `?setlistId=`, but not on `/setlists`).
-- [ ] 6.3 Place the navigation with `MainLayout.razor.css` and `NavMenu.razor.css`: pill buttons in the app bar from 768 px; below 768 px a fixed bottom tab bar (icon above label, entries at least 44 px, `env(safe-area-inset-bottom)`), with `main` reserving the bar's height and `#blazor-error-ui` lifted above the bar. Verify:
+- [x] 6.2 In `NavMenu.razor`, render one `<nav>` with three `NavLink`s ("Builder" with `Match="NavLinkMatch.All"`, "Setlists", "Import albums", the narrow label "Import"), each with an inline SVG icon. Remove the checkbox toggler, the inline `onclick`, `.nav-scrollable`, `.top-row` and the template styles. Verify: there is no sidebar or toggler at any width; the current entry is highlighted on each page, and "Builder" only on `/` (also with `?setlistId=`, but not on `/setlists`).
+- [x] 6.3 Place the navigation with `MainLayout.razor.css` and `NavMenu.razor.css`: pill buttons in the app bar from 768 px; below 768 px a fixed bottom tab bar (icon above label, entries at least 44 px, `env(safe-area-inset-bottom)`), with `main` reserving the bar's height and `#blazor-error-ui` lifted above the bar. Verify:
   - at 768 px and 1440 px the buttons are in the app bar and there is no tab bar;
   - at 360 px the tab bar shows "Builder", "Setlists" and "Import" with icons;
   - **the tab bar stays at the bottom of the viewport while a long page scrolls**, and the last element of the page is not covered;
   - with `#blazor-error-ui` forced to `display:block`, the banner and "Reload" are fully visible above the bar.
-- [ ] 6.4 Hide all app chrome in `@media print` (app bar, logo, stripe, buttons, tab bar) and remove the content padding, `max-width` and the tab bar padding there. This replaces the `.sidebar`/`.top-row` print rule. Verify: Chrome's print preview of `/` and `/print/{id}` shows no app chrome.
-- [ ] 6.5 Restyle `ReconnectModal.razor.css` with tokens (colours only, behaviour unchanged). Verify: stopping the app while a page is open shows the reconnect dialog, styled and above the tab bar.
+- [x] 6.4 Hide all app chrome in `@media print` (app bar, logo, stripe, buttons, tab bar) and remove the content padding, `max-width` and the tab bar padding there. This replaces the `.sidebar`/`.top-row` print rule. Verify: Chrome's print preview of `/` and `/print/{id}` shows no app chrome.
+- [x] 6.5 Restyle `ReconnectModal.razor.css` with tokens (colours only, behaviour unchanged). Verify: stopping the app while a page is open shows the reconnect dialog, styled and above the tab bar.
 
 ## 7. Pages
 

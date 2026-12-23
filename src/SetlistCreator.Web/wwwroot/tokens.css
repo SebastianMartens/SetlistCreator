@@ -54,6 +54,9 @@
     --color-error-solid: #b32121;
     --color-on-error-solid: #fff;
 
+    /* Dimmed page behind the reconnect dialog. */
+    --color-backdrop: rgba(0, 0, 0, .6);
+
     /* Headings, brand text, total duration: uppercase, letter-spacing .06em, weight 500. */
     --font-family-heading: "Lora", Georgia, serif;
     /* Everything else. */

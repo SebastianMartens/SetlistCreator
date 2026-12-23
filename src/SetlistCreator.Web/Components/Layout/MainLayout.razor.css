@@ -1,101 +1,94 @@
 .page {
-    position: relative;
-    display: flex;
-    flex-direction: column;
+    min-height: 100vh;
 }
 
-main {
-    flex: 1;
+/* ---- App bar: sticky, translucent only through its background alpha ----
+   No backdrop-filter, filter or transform here or on an ancestor of the navigation:
+   it would pin the fixed bottom tab bar to this header (design.md D1). */
+
+.app-bar {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    background: var(--color-bar);
 }
 
-.sidebar {
-    background-image: linear-gradient(180deg, rgb(5, 39, 103) 0%, #3a0647 70%);
-}
-
-.top-row {
-    background-color: #f7f7f7;
-    border-bottom: 1px solid #d6d5d5;
-    justify-content: flex-end;
-    height: 3.5rem;
+.app-bar-inner {
     display: flex;
     align-items: center;
+    justify-content: space-between;
+    gap: var(--space-4);
+    max-width: var(--content-max-width);
+    margin: 0 auto;
+    padding: var(--space-3) var(--space-5);
 }
 
-    .top-row ::deep a, .top-row ::deep .btn-link {
-        white-space: nowrap;
-        margin-left: 1.5rem;
-        text-decoration: none;
+.brand {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-3);
+    min-height: var(--control-min-height);
+    color: var(--color-text);
+    text-decoration: none;
+}
+
+.brand img {
+    display: block;
+    width: auto;
+    height: var(--logo-height);
+}
+
+.brand-text {
+    font-family: var(--font-family-heading);
+    font-size: var(--font-size-lg);
+    font-weight: 500;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+}
+
+/* Black and white checker stripe; the only literal colours here, as on surfits.de. */
+.checker {
+    height: 8px;
+    background: repeating-linear-gradient(90deg, #fff 0 8px, #111 8px 16px);
+    opacity: .85;
+}
+
+/* ---- Content column ---- */
+
+main {
+    max-width: var(--content-max-width);
+    margin: 0 auto;
+    padding: var(--space-5);
+}
+
+/* ---- Narrow: brand-only app bar, room for the fixed tab bar ---- */
+
+@media (max-width: 767.98px) {
+    .app-bar-inner {
+        padding: var(--space-2) var(--space-4);
     }
 
-    .top-row ::deep a:hover, .top-row ::deep .btn-link:hover {
-        text-decoration: underline;
+    .brand img {
+        height: var(--logo-height-narrow);
     }
 
-    .top-row ::deep a:first-child {
-        overflow: hidden;
-        text-overflow: ellipsis;
+    .brand-text {
+        font-size: var(--font-size-base);
     }
 
-@media (max-width: 640.98px) {
-    .top-row {
-        justify-content: space-between;
-    }
-
-    .top-row ::deep a, .top-row ::deep .btn-link {
-        margin-left: 0;
+    main {
+        padding: var(--space-4) var(--space-3) calc(var(--tab-bar-height) + env(safe-area-inset-bottom) + var(--space-4));
     }
 }
 
-@media (min-width: 641px) {
-    .page {
-        flex-direction: row;
-    }
-
-    .sidebar {
-        width: 250px;
-        height: 100vh;
-        position: sticky;
-        top: 0;
-    }
-
-    .top-row {
-        position: sticky;
-        top: 0;
-        z-index: 1;
-    }
-
-    .top-row.auth ::deep a:first-child {
-        flex: 1;
-        text-align: right;
-        width: 0;
-    }
-
-    .top-row, article {
-        padding-left: 2rem !important;
-        padding-right: 1.5rem !important;
-    }
-}
-
-@media print {
-    .page {
-        display: block;
-    }
-
-    .sidebar,
-    .top-row {
-        display: none !important;
-    }
-
-    .content {
-        padding: 0 !important;
-    }
-}
+/* ---- Blazor error banner: keeps its light notice look, above the tab bar on narrow screens ---- */
 
 #blazor-error-ui {
     color-scheme: light only;
-    background: lightyellow;
+    color: var(--color-notice-text);
+    background: var(--color-notice-bg);
     bottom: 0;
-    box-shadow: 0 -1px 2px rgba(0, 0, 0, 0.2);
+    box-shadow: var(--shadow-panel);
     box-sizing: border-box;
     display: none;
     left: 0;
@@ -105,9 +98,34 @@ main {
     z-index: 1000;
 }
 
-    #blazor-error-ui .dismiss {
-        cursor: pointer;
-        position: absolute;
-        right: 0.75rem;
-        top: 0.5rem;
+#blazor-error-ui .reload {
+    color: var(--color-notice-text);
+}
+
+#blazor-error-ui .dismiss {
+    cursor: pointer;
+    position: absolute;
+    right: 0.75rem;
+    top: 0.5rem;
+}
+
+@media (max-width: 767.98px) {
+    #blazor-error-ui {
+        bottom: calc(var(--tab-bar-height) + env(safe-area-inset-bottom));
+        z-index: 1100;
     }
+}
+
+/* ---- Print: no app chrome, no content padding or width limit ---- */
+
+@media print {
+    .app-bar {
+        display: none;
+    }
+
+    main {
+        max-width: none;
+        margin: 0;
+        padding: 0;
+    }
+}
