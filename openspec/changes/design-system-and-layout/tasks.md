@@ -22,7 +22,7 @@ Run the app locally with `$env:Setlist__DatabasePath = "$env:TEMP\setlists-issue
 
 ## 3. Print sheet decoupling (before any shared restyle, design.md D6)
 
-- [ ] 3.1 In `PrintSetlist.razor`, render the sheet only with its own classes: `.print-sheet`, `.print-sheet-header`, `.print-sheet-list` (keeping `setlist-print-content` as the `app.js` hook), `.print-sheet-item`, `.print-sheet-number`, `.print-sheet-break`. No `.list-group*`, `.d-flex`, `.fw-semibold`, `.text-muted`, `.setlist-break-line` or inline `style=` remain inside the sheet.
+- [x] 3.1 In `PrintSetlist.razor`, render the sheet only with its own classes: `.print-sheet`, `.print-sheet-header`, `.print-sheet-list` (keeping `setlist-print-content` as the `app.js` hook), `.print-sheet-item`, `.print-sheet-number`, `.print-sheet-break`. No `.list-group*`, `.d-flex`, `.fw-semibold`, `.text-muted`, `.setlist-break-line` or inline `style=` remain inside the sheet.
 
   In `PrintSetlist.razor.css`, write the sheet rules once for `@media print` and `body.setlist-print-sizing` together, with identical declarations:
   - the item box model;
@@ -33,7 +33,7 @@ Run the app locally with `$env:Setlist__DatabasePath = "$env:TEMP\setlists-issue
   Keep the screen preview rule (0.9rem, at most 45 % of the viewport height) as screen-only. `app.js` and the `<PageTitle>` are unchanged.
 
   Verify: a grep for `list-group|d-flex|fw-semibold|text-muted|setlist-break-line|style=` in `PrintSetlist.razor` finds nothing inside the sheet markup; `/print/{id}` still renders on screen.
-- [ ] 3.2 Print "Short" and "Long" to PDF from a 1440 px window, and "Long" from a 400 px window (still with the old app styles). Verify: the PDFs match the baseline from 1.2 (header, font, black text, row dividers); the two "Long" PDFs now have the same font size.
+- [x] 3.2 Print "Short" and "Long" to PDF from a 1440 px window, and "Long" from a 400 px window (still with the old app styles). Verify: the PDFs match the baseline from 1.2 (header, font, black text, row dividers); the two "Long" PDFs now have the same font size. (Result: header, font, black text, grey break name and row dividers match. Font sizes differ from the baseline, as the spec allows: "Long" 63 to 56 px, "Short" 100 to 93 px, because the fitting now measures the printed 180 mm width; the baseline clipped the last row of "Long" and of "Short". Both "Long" PDFs are 56 px.)
 
 ## 4. Fonts, tokens and base styles
 

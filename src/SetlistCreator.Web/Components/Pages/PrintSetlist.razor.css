@@ -1,49 +1,156 @@
-.setlist-print-content {
-    overflow-y: auto;
-    max-height: 45vh;
+/*
+ * The printed A4 sheet.
+ *
+ * The sheet is styled only here, with its own classes, so that the app's visual style and its
+ * responsive rules can't change the paper (design.md D6). The sheet rules exist twice, with identical
+ * declarations: under `@media print` (what is printed) and under `body.setlist-print-sizing` (what
+ * app.js measures before printing). Keep the two blocks identical; only `width` differs.
+ * Literal colours and fonts are allowed here: the sheet is pinned, independent of the tokens.
+ */
+
+/* ---- On-screen preview only (not part of the sheet) ---- */
+
+@media screen {
+    .print-sheet-header {
+        display: none;
+    }
+
+    .print-sheet-list {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+        overflow-y: auto;
+        max-height: 45vh;
+    }
+
+    .print-sheet-item {
+        display: flex;
+        align-items: center;
+        padding: 0.2rem 0.6rem;
+        font-size: 0.9rem;
+        border-bottom: 1px solid color-mix(in srgb, currentColor 25%, transparent);
+    }
+
+    .print-sheet-item:last-child {
+        border-bottom: none;
+    }
+
+    .print-sheet-number {
+        font-weight: 600;
+        margin-right: 0.5rem;
+    }
+
+    .print-sheet-break-line {
+        flex: 1;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .print-sheet-break-line hr {
+        flex: 1;
+        margin: 0;
+        border: 0;
+        border-top: 1px solid currentColor;
+    }
+
+    .print-sheet-break-name {
+        opacity: 0.7;
+    }
 }
 
-.setlist-print-header {
-    display: none;
+/* ---- The sheet while app.js measures it (screen media, class set on body) ---- */
+
+body.setlist-print-sizing .print-sheet {
+    display: flex;
+    flex-direction: column;
+    width: 180mm;
+    height: 267mm;
+    box-sizing: border-box;
+    font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+    color: #000;
+    background: #fff;
+    text-transform: none;
+    letter-spacing: normal;
+    page-break-inside: avoid;
 }
 
-.setlist-print-content .list-group-item {
-    padding: 0.2rem 0.6rem;
-    font-size: 0.9rem;
-}
-
-body.setlist-print-sizing .setlist-print-header {
+body.setlist-print-sizing .print-sheet-header {
     display: block;
     margin-bottom: 0.5rem;
 }
 
-body.setlist-print-sizing .setlist-print-header h2 {
+body.setlist-print-sizing .print-sheet-header h2 {
     margin: 0;
+    font-family: inherit;
     font-size: 2rem;
+    font-weight: 700;
+    line-height: normal;
+    color: #000;
+    text-transform: none;
+    letter-spacing: normal;
 }
 
-body.setlist-print-sizing .setlist-print-header p {
+body.setlist-print-sizing .print-sheet-header p {
     margin: 0.15rem 0 0;
     font-size: 1.1rem;
+    font-weight: 400;
+    line-height: normal;
     color: #444;
 }
 
-body.setlist-print-sizing .setlist-print-page {
-    display: flex;
-    flex-direction: column;
-    height: 267mm;
-    box-sizing: border-box;
-}
-
-body.setlist-print-sizing .setlist-print-content {
+body.setlist-print-sizing .print-sheet-list {
     display: flex;
     flex-direction: column;
     flex: 1;
     max-height: none;
     min-height: 0;
+    margin: 0;
+    padding: 0;
     overflow: hidden;
+    list-style: none;
     line-height: 1.1;
+    page-break-inside: avoid;
 }
+
+body.setlist-print-sizing .print-sheet-item {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    padding: 0;
+    font-size: inherit;
+    border-bottom: 1px solid #ccc;
+}
+
+body.setlist-print-sizing .print-sheet-item:last-child {
+    border-bottom: none;
+}
+
+body.setlist-print-sizing .print-sheet-number {
+    font-weight: 600;
+    margin-right: 0.5rem;
+}
+
+body.setlist-print-sizing .print-sheet-break-line {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+body.setlist-print-sizing .print-sheet-break-line hr {
+    flex: 1;
+    margin: 0;
+    border: 0;
+    border-top: 1px solid #000;
+}
+
+body.setlist-print-sizing .print-sheet-break-name {
+    color: #6c757d;
+    opacity: 1;
+}
+
+/* ---- The sheet on paper ---- */
 
 @media print {
     @page {
@@ -51,76 +158,95 @@ body.setlist-print-sizing .setlist-print-content {
         margin: 15mm;
     }
 
-    html,
-    body {
-        margin: 0;
-        padding: 0;
-    }
-
     .print-controls {
         display: none;
     }
 
-    .setlist-no-print {
-        display: none !important;
-    }
-
-    .setlist-print-header {
-        display: block;
-        margin-bottom: 0.5rem;
-    }
-
-    .setlist-print-header h2 {
-        margin: 0;
-        font-size: 2rem;
-    }
-
-    .setlist-print-header p {
-        margin: 0.15rem 0 0;
-        font-size: 1.1rem;
-        color: #444;
-    }
-
-    .setlist-print-page {
+    .print-sheet {
         display: flex;
         flex-direction: column;
         height: 267mm;
         box-sizing: border-box;
+        font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+        color: #000;
+        background: #fff;
+        text-transform: none;
+        letter-spacing: normal;
         page-break-inside: avoid;
     }
 
-    .setlist-print-content {
+    .print-sheet-header {
+        display: block;
+        margin-bottom: 0.5rem;
+    }
+
+    .print-sheet-header h2 {
+        margin: 0;
+        font-family: inherit;
+        font-size: 2rem;
+        font-weight: 700;
+        line-height: normal;
+        color: #000;
+        text-transform: none;
+        letter-spacing: normal;
+    }
+
+    .print-sheet-header p {
+        margin: 0.15rem 0 0;
+        font-size: 1.1rem;
+        font-weight: 400;
+        line-height: normal;
+        color: #444;
+    }
+
+    .print-sheet-list {
         display: flex;
         flex-direction: column;
         flex: 1;
         max-height: none;
         min-height: 0;
+        margin: 0;
+        padding: 0;
         overflow: hidden;
-        page-break-inside: avoid;
+        list-style: none;
         line-height: 1.1;
+        page-break-inside: avoid;
     }
 
-    .setlist-print-content .list-group-item {
+    .print-sheet-item {
         flex: 1;
         display: flex;
         align-items: center;
-        font-size: inherit;
         padding: 0;
-        border-top: none !important;
+        font-size: inherit;
         border-bottom: 1px solid #ccc;
     }
 
-    .setlist-print-content .list-group-item:last-child {
+    .print-sheet-item:last-child {
         border-bottom: none;
     }
 
-    .list-group-item {
-        border: none;
-        padding-left: 0;
-        padding-right: 0;
+    .print-sheet-number {
+        font-weight: 600;
+        margin-right: 0.5rem;
     }
 
-    .setlist-break-line hr {
-        border-top-color: #000;
+    .print-sheet-break-line {
+        flex: 1;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .print-sheet-break-line hr {
+        flex: 1;
+        margin: 0;
+        border: 0;
+        border-top: 1px solid #000;
+    }
+
+    .print-sheet-break-name {
+        color: #6c757d;
+        opacity: 1;
     }
 }
