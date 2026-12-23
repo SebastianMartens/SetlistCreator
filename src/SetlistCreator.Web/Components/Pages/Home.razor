@@ -516,13 +516,17 @@
 
     private void OnDrop(int index)
     {
-        if (dragFromIndex is int from && from != index && IsItemIndex(from) && IsItemIndex(index))
+        if (dragFromIndex is int from && IsItemIndex(from) && IsItemIndex(index))
         {
-            // Dropping places the item before the target row.
+            // Dropping places the item before the target row. Dropping on the row itself or on the row
+            // directly below it leaves the item where it is: no move, no highlight, no save.
             var target = from < index ? index - 1 : index;
-            setlist.MoveItem(from, target);
-            MarkMoved(target);
-            AutoSave();
+            if (target != from)
+            {
+                setlist.MoveItem(from, target);
+                MarkMoved(target);
+                AutoSave();
+            }
         }
         dragFromIndex = null;
         dragOverIndex = null;
