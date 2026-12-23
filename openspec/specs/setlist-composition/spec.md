@@ -2,7 +2,7 @@
 
 ## Purpose
 
-The backend rules for putting Songs and Breaks onto a working Setlist and computing its Total Duration. Implemented in `InMemorySetlistService` (`AddSong`, `AddBreak`, `CalculateTotalDuration`) and delegated to by `LiteDbSetlistService`; models are `Setlist`, `SetlistItem`, `SetlistItemType`, `Song`. These operations only change the in-memory `Setlist` object passed in; persistence is described in `setlist-persistence`.
+The backend rules for putting Songs and Breaks onto a working Setlist, moving them within it, and computing its Total Duration. Adding and the total are implemented in `InMemorySetlistService` (`AddSong`, `AddBreak`, `CalculateTotalDuration`) and delegated to by `LiteDbSetlistService`; moving an item is a method on the model (`Setlist.MoveItem`). Models are `Setlist`, `SetlistItem`, `SetlistItemType`, `Song`. These operations only change the in-memory `Setlist` object passed in; persistence is described in `setlist-persistence`.
 
 ## Requirements
 

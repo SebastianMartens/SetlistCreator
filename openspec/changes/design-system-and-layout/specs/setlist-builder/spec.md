@@ -1,7 +1,7 @@
 ## MODIFIED Requirements
 
 ### Requirement: Builder Page And Working Setlist
-The Web app SHALL expose the builder at `/` (Interactive Server render mode, page title "Surfits Setlists", heading "Surfits Setlists"). Opening it without a `setlistId` query parameter SHALL start a new working Setlist (new id, no items, empty venue, no date) that is not stored until the first autosave. The page SHALL have two panels: an add panel and a "Current setlist" panel. The add panel holds the three add forms in this order: "Album songs" (the search and the album/song drop-downs), "Manual song" and "Break".
+The Web app SHALL expose the builder at `/` (Interactive Server render mode, page title "Surfits Setlists", heading "Surfits Setlists"). Opening it without a `setlistId` query parameter SHALL start a new working Setlist (new id, no items, empty venue, no date) that is not stored until the first autosave. The page SHALL have two panels: a "Current setlist" panel and an add panel. The add panel holds the three add forms in this order: "Album song" (the song search and the album/song drop-downs), "Manual song" and "Break".
 - On wide screens (1024 px and up), the add panel SHALL be the left column and the "Current setlist" panel the right column. All three add forms SHALL be visible at the same time as the current setlist, without any click to reveal them: no side panel, no tabs and no button that opens a form.
 - On narrower screens, the "Current setlist" panel SHALL come first and the add panel below it, with one add form shown at a time (see "Add Form Switch On Narrow Screens").
 
@@ -17,6 +17,54 @@ The Web app SHALL expose the builder at `/` (Interactive Server render mode, pag
 - **WHEN** a person opens `/` in a viewport 360 px wide
 - **THEN** the "Current setlist" panel is shown full width above the add panel, and the shown form and its buttons can be used without sideways scrolling
 
+### Requirement: Adding Songs From An Album
+When no search text is entered, the "Album song" form in the add panel SHALL show an "Album" drop-down listing all Imported Albums (in library order) with the first album preselected, and a "Song" drop-down listing the selected album's songs with their durations (`Title (mm:ss)`) with the first song preselected. Changing the album SHALL reload the song list. "Add selected song" SHALL append the selected Song to the working Setlist and autosave. If no song is selected (for example no albums are imported) it SHALL show the error "Please select a song to add.".
+
+#### Scenario: Add selected song
+- **WHEN** a person selects an album and a song and chooses "Add selected song"
+- **THEN** a Song item with that title and duration is appended to the working Setlist and the Setlist is saved
+
+#### Scenario: No albums imported
+- **WHEN** the album library is empty and a person chooses "Add selected song"
+- **THEN** the error "Please select a song to add." is shown and the Setlist is unchanged
+
+### Requirement: Current Setlist Display
+The "Current setlist" panel SHALL list the working Setlist's items in order. Song items SHALL show a running number counting only Song items ("1.", "2.", ...), the name and the duration as `mm:ss` (minutes are not capped at 59). Break items SHALL be shown as a divider-styled row with the name and the duration as `mm:ss`, and no number. On narrow screens (below 768 px) the duration of Songs and Breaks MAY be shown as a second line under the name instead of beside it. The page SHALL show "Total duration (songs + breaks): mm:ss". Each item SHALL have a remove (✕) button that removes it and autosaves.
+
+#### Scenario: Numbering skips breaks
+- **WHEN** the Setlist is Song A, Break, Song B
+- **THEN** Song A is numbered "1.", the break has no number, and Song B is numbered "2."
+
+#### Scenario: Removing an item
+- **WHEN** a person selects ✕ on an item
+- **THEN** it is removed from the Setlist, the numbering and total are updated and the Setlist is saved
+
+#### Scenario: Duration on a phone
+- **WHEN** the Setlist is shown 360 px wide
+- **THEN** every Song and Break still shows its duration as `mm:ss`, beside or under its name
+
+### Requirement: Reordering By Drag And Drop
+On medium and wide screens (768 px and up) each item row SHALL be draggable and show a drag handle. Dropping a dragged item on another row SHALL move it to the position directly before the row it was dropped on and autosave. Dropping an item on itself SHALL have no effect. Dropping after the last item is not possible (an item can only be placed before another row). On narrow screens (below 768 px) rows SHALL NOT be draggable and no drag handle is shown, so that a long press doesn't fight with scrolling. There, the move buttons are the way to reorder (see "Reordering With Move Buttons").
+
+#### Scenario: Moving an item down
+- **WHEN** items are A, B, C, D and A is dropped on C
+- **THEN** the order becomes B, A, C, D
+
+#### Scenario: Moving an item up
+- **WHEN** items are A, B, C, D and D is dropped on B
+- **THEN** the order becomes A, D, B, C
+
+#### Scenario: No dragging on a phone
+- **WHEN** the Setlist is shown 360 px wide
+- **THEN** the item rows are not draggable and no drag handle is shown
+
+### Requirement: Editing Gig Info In The Builder
+The "Current setlist" panel SHALL show a "Venue name" text box and a "Gig date" date input bound to the working Setlist; a committed change of either (on change, i.e. when the field loses focus or a date is picked) SHALL autosave.
+
+#### Scenario: Entering a venue
+- **WHEN** a person types a venue name and leaves the field
+- **THEN** the Setlist (even if it has no items yet) is saved with that venue name
+
 ## ADDED Requirements
 
 ### Requirement: Add Form Switch On Narrow Screens
@@ -29,7 +77,7 @@ Adding items through any form SHALL behave as specified in the other requirement
 
 #### Scenario: Switching to the break form
 - **WHEN** a person on a 360 px wide screen selects "Break" in the switch
-- **THEN** the break form ("Break name", "Duration (mm:ss)", "Add break") is shown, the album song and manual song forms are hidden, and the working Setlist is unchanged
+- **THEN** the break form ("Break name", "Duration (mm:ss)", "Add break") is shown, the "Album song" and "Manual song" forms are hidden, and the working Setlist is unchanged
 
 #### Scenario: Selection survives adding
 - **WHEN** a person on a narrow screen has "Manual song" selected and adds a manual song
@@ -40,12 +88,12 @@ Adding items through any form SHALL behave as specified in the other requirement
 - **THEN** the switch disappears and all three add forms are shown
 
 ### Requirement: Reordering With Move Buttons
-Each item row of the working Setlist (Songs and Breaks alike) SHALL have a "Move up" (▲) and a "Move down" (▼) button, at every screen width, next to the remove (✕) button. Each button SHALL have the accessible name "Move up" or "Move down" and be operable with the keyboard. On narrow screens (below 768 px) each button SHALL be at least 44 × 44 px.
+Each item row of the working Setlist (Songs and Breaks alike) SHALL have a "Move up" (▲) and a "Move down" (▼) button, at every screen width, next to the remove (✕) button. Each button SHALL have the accessible name "Move up" or "Move down" and be operable with the keyboard. On narrow screens (below 768 px) each button SHALL be at least 44 × 44 px; there, the move buttons are the only way to reorder.
 - "Move up" SHALL swap the item with the one directly above it.
 - "Move down" SHALL swap it with the one directly below it.
 - "Move up" SHALL be disabled on the first item and "Move down" on the last item. With a single item both are disabled.
 
-After a move, the numbering (Songs only) SHALL be updated and the working Setlist SHALL be autosaved, exactly as after a drag and drop reorder. Drag and drop (see "Reordering By Drag And Drop") stays available where the browser supports it. On narrow screens the drag handle SHALL NOT be shown, because drag and drop is not reliable on touch screens.
+After a move, the numbering (Songs only) SHALL be updated and the working Setlist SHALL be autosaved, exactly as after a drag and drop reorder. The move follows the rule "Moving A Setlist Item" in `setlist-composition`.
 
 #### Scenario: Moving an item up
 - **WHEN** items are A, B, C and a person selects "Move up" on C
@@ -65,4 +113,4 @@ After a move, the numbering (Songs only) SHALL be updated and the working Setlis
 
 #### Scenario: Reordering on a phone
 - **WHEN** a person on a 360 px wide screen selects "Move down" on the first item
-- **THEN** the item moves one position down, the change is saved, and no drag handle is shown
+- **THEN** the item moves one position down and the change is saved

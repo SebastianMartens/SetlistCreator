@@ -21,7 +21,7 @@ The Web UI looks unfinished: the default Blazor template sidebar with its blue/p
   - Every Setlist item (Songs and Breaks) gets "Move up" and "Move down" buttons at every width. On phones they are 44 px touch targets; on desktop they also make reordering possible with the keyboard.
   - The first item can't move up and the last can't move down.
   - A move renumbers the Songs and autosaves, like drag and drop does today.
-  - Drag and drop stays on desktop. The drag handle is hidden on phones.
+  - Drag and drop stays from 768 px. On phones rows are not draggable and show no drag handle, so the move buttons are the only way to reorder there.
   - The move rule goes into the domain model as `Setlist.MoveItem`, with xunit tests. Drag and drop uses the same method.
 - **Manage Setlists**: on phones each Saved Setlist is shown as a card with labelled fields, and the column headers become a sort bar. Behaviour as before.
 - **Import Albums, Not Found, Error**: restyled and readable on phones. Only their tab titles change in behaviour.
@@ -32,6 +32,12 @@ The Web UI looks unfinished: the default Blazor template sidebar with its blue/p
   - a light theme;
   - UI tests;
   - renaming code, the repo or Azure resources.
+- **Follow-ups** (the lead proposes them to Sebastian as separate issues):
+  - move the other Setlist item operations (`AddSong`, `AddBreak`, remove) onto `Setlist`;
+  - replace the JS `eval` focus call with `ElementReference.FocusAsync`;
+  - builder error handling that shows raw exception text;
+  - a 2× or SVG Surfits wordmark;
+  - a CI check for inline `style=` and colour literals outside `tokens.css`.
 
 ## Capabilities
 
@@ -46,14 +52,17 @@ None. The design system is an implementation concern. Its user-visible effects a
   - New requirements: "App Name", "Responsive Layout" and "Consistent Visual Style".
 - `setlist-builder`:
   - "Builder Page And Working Setlist": page title and heading "Surfits Setlists", the panel arrangement and the form order.
+  - "Adding Songs From An Album", "Current Setlist Display" and "Editing Gig Info In The Builder" say "add panel" and "Current setlist panel" instead of left and right column. On phones the duration may be shown as a second line.
+  - "Reordering By Drag And Drop": only from 768 px.
   - New requirements: "Add Form Switch On Narrow Screens" and "Reordering With Move Buttons".
+- `setlist-composition`: new requirement "Moving A Setlist Item" (`Setlist.MoveItem`). Its Purpose line is updated in the main spec.
 - `setlist-management`:
   - "Saved Setlist Table": new page title, and the card layout on phones.
   - "Sorting": the sort bar on phones.
 - `album-import`: "Import Albums Page" gets the new page title.
 - `setlist-printing`: "One-Page A4 Print Layout" names the app chrome that is hidden when printing, pins the sheet's typography and fixes the measuring width.
 
-`setlist-composition`, `manual-songs`, `setlist-persistence`, `album-library`, `music-service-sources`, `app-configuration` and `azure-hosting` are unchanged.
+`manual-songs`, `setlist-persistence`, `album-library`, `music-service-sources`, `app-configuration` and `azure-hosting` are unchanged.
 
 ## Impact
 
@@ -62,11 +71,11 @@ None. The design system is an implementation concern. Its user-visible effects a
 - Styles: `wwwroot/app.css` (restructured) and a new `wwwroot/tokens.css`. New scoped stylesheets `Home.razor.css`, `Setlists.razor.css` and `ImportAlbums.razor.css`, which take over the inline styles in those pages.
 - Assets:
   - `wwwroot/images/surfits-logo.png` (already on the branch).
-  - New `wwwroot/fonts/` with the Lora and Open Sans `woff2` files and their OFL licence texts. The lead fetches these, because agents have no web access.
+  - `wwwroot/fonts/` with the Lora and Open Sans variable `woff2` files (latin and latin-ext), their OFL licence texts and a README (already on the branch).
 - Markup of the pages: class names, wrappers and `data-label` attributes. `Home.razor`'s `@code` gets the add-form switch state and the move handlers, and `OnDrop` calls `Setlist.MoveItem`. No other `@code` changes.
 - `PrintSetlist.razor.css` (pinned print typography, measuring width). `wwwroot/app.js` is unchanged.
 - No persistence, configuration, infra or CI changes. No new NuGet or npm packages and no CDN.
-- Glossary: the app name is not a glossary term, so there is no change. Issue #7's planned dummy album "Setlist Creator Manual Songs" (GLOSSARY.md, Manual Song) still carries the old name. Whether it should follow the rename is decided in issue #7, not here.
+- Glossary: new entries **Add Form** (UI) and **Move (a Setlist Item)** (Setlists). The app name is not a glossary term. Issue #7's planned dummy album "Setlist Creator Manual Songs" (GLOSSARY.md, Manual Song) still carries the old name. Whether it should follow the rename is decided in issue #7, not here.
 - No automated UI tests exist, so the tasks include manual checks at phone and desktop widths and a before/after comparison of the printed PDF.
 
 ## Open Questions (for Sebastian, to confirm in PR review)
@@ -76,4 +85,5 @@ None. The design system is an implementation concern. Its user-visible effects a
 3. **Item rows on phones.** To fit ▲, ▼ and ✕ as 44 px buttons in a 360 px row, the duration moves under the item name as a small second line on narrow screens (design.md D9). OK?
 4. **Manage Setlists on phones.** Proposed: cards with a sort bar, instead of a sideways-scrolling table.
 5. **Light theme.** The base is now dark. Proposed: no light theme; the tokens would allow one later. Is one ever needed?
-6. **Mockup extras.** The "● Saved" indicator and the "5 songs · 1 break" count in the mockup are new features and are not built here. Should they become a follow-up issue?
+6. **No dragging on phones.** Lead's default: rows are not draggable below 768 px, so a long press doesn't fight with scrolling, and the move buttons are the way to reorder there (in the spec). OK?
+7. **Mockup extras.** The "● Saved" indicator and the "5 songs · 1 break" count in the mockup are new features and are not built here. Should they become a follow-up issue?
