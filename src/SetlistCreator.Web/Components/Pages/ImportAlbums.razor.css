@@ -1,0 +1,27 @@
+.import-list {
+    margin: 0 0 var(--space-5);
+    padding: 0;
+    list-style: none;
+    overflow: hidden;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+}
+
+.import-list-item {
+    padding: var(--space-3) var(--space-4);
+    border-bottom: 1px solid var(--color-border);
+    cursor: pointer;
+    transition: background-color 0.1s;
+}
+
+.import-list-item:last-child {
+    border-bottom: none;
+}
+
+.import-list-item:hover {
+    background-color: var(--color-accent-soft);
+}
+
+.import-list-item--active {
+    background-color: var(--color-accent-soft);
+}

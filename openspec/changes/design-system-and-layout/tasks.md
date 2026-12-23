@@ -37,19 +37,19 @@ Run the app locally with `$env:Setlist__DatabasePath = "$env:TEMP\setlists-issue
 
 ## 4. Fonts, tokens and base styles
 
-- [ ] 4.1 Add the `@font-face` rules at the top of `wwwroot/app.css` for the committed fonts (design.md D8): Lora and Open Sans, two rules each (latin and latin-ext, `unicode-range` from `wwwroot/fonts/README.md`), `font-weight: 400 700`, `font-display: swap`. Verify: dev tools' Network tab shows the woff2 files loaded from `localhost` (no request to any Google host), and the Computed tab shows the rendered font "Lora" for headings and "Open Sans" for body text.
-- [ ] 4.2 Add `wwwroot/tokens.css` with the tokens from design.md D3 (one comment per token, a header comment "derived from surfits.de, confirm in review", and the breakpoint constants 768 px and 1024 px from D4). Link it in `App.razor` before `app.css` through `@Assets["tokens.css"]`, and add `viewport-fit=cover` to the viewport meta. Verify: `dotnet build SetlistCreator.slnx` succeeds and dev tools show the custom properties on `:root`.
-- [ ] 4.3 Rewrite the base section of `app.css`:
+- [x] 4.1 Add the `@font-face` rules at the top of `wwwroot/app.css` for the committed fonts (design.md D8): Lora and Open Sans, two rules each (latin and latin-ext, `unicode-range` from `wwwroot/fonts/README.md`), `font-weight: 400 700`, `font-display: swap`. Verify: dev tools' Network tab shows the woff2 files loaded from `localhost` (no request to any Google host), and the Computed tab shows the rendered font "Lora" for headings and "Open Sans" for body text.
+- [x] 4.2 Add `wwwroot/tokens.css` with the tokens from design.md D3 (one comment per token, a header comment "derived from surfits.de, confirm in review", and the breakpoint constants 768 px and 1024 px from D4). Link it in `App.razor` before `app.css` through `@Assets["tokens.css"]`, and add `viewport-fit=cover` to the viewport meta. Verify: `dotnet build SetlistCreator.slnx` succeeds and dev tools show the custom properties on `:root`.
+- [x] 4.3 Rewrite the base section of `app.css`:
   - body gradient, text colour, base and heading fonts (uppercase Lora headings), links;
   - a `:focus-visible` ring in `--color-accent`, inputs at 1rem or more;
-  - the global `@media print { html, body { background: #fff; color: #000; } }`;
+  - the global `@media print` reset: `html, body { margin: 0; padding: 0; min-height: 0; background: #fff; color: #000; }` plus `:root { color-scheme: light }` (found while checking the PDFs: without `margin: 0` the browser's 8 px body margin pushes the 267 mm sheet over the page, and `color-scheme: dark` paints the paper margins dark);
   - the allow-listed framework/JS classes (`.valid.modified`, `.invalid`, `.validation-message`, `.blazor-error-boundary`, `h1:focus`, `.active`, `body.setlist-print-sizing`) with token colours.
 
   Verify: searching `app.css` for colour literals finds only the print reset and comments; the pages render with the dark base; a print preview of `/print/{id}` is still black on white.
 
 ## 5. Shared components
 
-- [ ] 5.1 Restyle the shared components in `app.css` with tokens: `.btn*` as pills, `.btn-icon`, `.form-label`, `.form-control`, `.form-select`, `.list-group*`, `.table*` and `.alert*`. Add `.panel`, `.segmented` and `.visually-hidden`. Apply `--control-min-height` below 768 px. Move `.import-list*`, `.drag-*`, `.setlist-break-line` and `.sort-header` out of `app.css` into the scoped files that use them (design.md D2): `ImportAlbums.razor.css`, `Home.razor.css` and `Setlists.razor.css`. Verify:
+- [x] 5.1 Restyle the shared components in `app.css` with tokens: `.btn*` as pills, `.btn-icon`, `.form-label`, `.form-control`, `.form-select`, `.list-group*`, `.table*` and `.alert*`. Add `.panel`, `.segmented` and `.visually-hidden`. Apply `--control-min-height` below 768 px. Move `.import-list*`, `.drag-*`, `.setlist-break-line` and `.sort-header` out of `app.css` into the scoped files that use them (design.md D2): `ImportAlbums.razor.css`, `Home.razor.css` and `Setlists.razor.css`. Verify:
   - at 360 px, buttons and inputs on `/` measure at least 44 px high;
   - at 1440 px the controls are compact and match the mockup's look;
   - a print preview of `/print/{id}` is unchanged from 3.2.
