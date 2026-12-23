@@ -38,8 +38,8 @@
     --color-accent: #5f9acf;
     /* Active nav pill, break row background. */
     --color-accent-soft: rgba(95, 154, 207, .16);
-    /* Start colour of the highlight on a row that was just moved; it fades out. */
-    --color-highlight: color-mix(in srgb, var(--color-accent) 30%, transparent);
+    /* Start tint of the highlight on a row that was just moved; it fades out. Darkens instead of lighting up, so text on the row stays at 4.5:1 or more (an accent tint cannot, the break row is only 4.65:1 before). */
+    --color-highlight: color-mix(in srgb, var(--color-surface-deep) 50%, transparent);
     /* Accent-coloured text (adjusted from --color-accent): 5.9:1 on the panel, 4.65:1 on the break row. */
     --color-accent-text: #8cbbe3;
     /* Text on accent fills: 5.7:1. */

@@ -282,6 +282,7 @@
 }
 
 /* ---- Highlight of the row that was just moved (the class stays, the animation ends transparent) ----
+   Painted as inset box-shadows, so the row keeps its own background (the break row) and no jump happens at the end.
    The two keyframes are identical; data-move-phase alternates between them so that a second move onto
    the same row restarts the animation. */
 
@@ -294,13 +295,13 @@
 }
 
 @keyframes moved-a {
-    from { background-color: var(--color-highlight); box-shadow: inset 3px 0 0 var(--color-accent); }
-    to { background-color: transparent; box-shadow: inset 3px 0 0 transparent; }
+    from { box-shadow: inset 4px 0 0 var(--color-accent-text), inset 0 0 0 100vmax var(--color-highlight); }
+    to { box-shadow: inset 4px 0 0 transparent, inset 0 0 0 100vmax transparent; }
 }
 
 @keyframes moved-b {
-    from { background-color: var(--color-highlight); box-shadow: inset 3px 0 0 var(--color-accent); }
-    to { background-color: transparent; box-shadow: inset 3px 0 0 transparent; }
+    from { box-shadow: inset 4px 0 0 var(--color-accent-text), inset 0 0 0 100vmax var(--color-highlight); }
+    to { box-shadow: inset 4px 0 0 transparent, inset 0 0 0 100vmax transparent; }
 }
 
 /* No fade: the same highlight stays static for the period, then disappears. */
