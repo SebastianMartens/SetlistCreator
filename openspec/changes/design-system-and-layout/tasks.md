@@ -105,13 +105,13 @@ Run the app locally with `$env:Setlist__DatabasePath = "$env:TEMP\setlists-issue
   - at 360 px the buttons are 44 × 44 px, there is no grip, a long press on a row in touch emulation starts no drag, and there is no sideways scrolling;
   - from 768 px drag and drop still works as in 2.3;
   - Tab and Enter on ▲/▼ reorder without a mouse.
-- [ ] 7.4 `Setlists.razor` plus `Setlists.razor.css`: `<PageTitle>` "Manage Setlists · Surfits Setlists", and `data-label` with the column name on each `<td>`. Below 768 px, show rows as cards and the header row as a wrapping sort bar (CSS only, `@code` unchanged). Verify:
+- [x] 7.4 `Setlists.razor` plus `Setlists.razor.css`: `<PageTitle>` "Manage Setlists · Surfits Setlists", and `data-label` with the column name on each `<td>`. Below 768 px, show rows as cards and the header row as a wrapping sort bar (CSS only, `@code` unchanged). Verify:
   - at 360 px each card shows labelled Date, Venue name, Items and Total duration and all four actions, with no sideways scrolling;
   - selecting "Total duration" in the sort bar sorts and shows ▲, then ▼;
   - at 1024 px the normal table is shown;
   - "Save details", "Copy", "Delete" and "Open in builder" behave as before.
-- [ ] 7.5 `ImportAlbums.razor` plus `ImportAlbums.razor.css`: `<PageTitle>` "Import Albums · Surfits Setlists", source buttons as a `.segmented` group, the artist input and Search button stacked below 768 px, and album rows that wrap cleanly. Verify: at 360 px, searching an artist on MusicBrainz, expanding a Tracklist Preview and importing an album work without sideways scrolling; "Imported ✓" is shown in the success colour.
-- [ ] 7.6 `NotFound.razor` gets `<PageTitle>Not Found · Surfits Setlists</PageTitle>`, and `Error.razor` gets "Error · Surfits Setlists". Both use the base styles. Verify: `/does-not-exist` returns 404 and the styled Not Found page shows that tab title at 360 px and 1440 px.
+- [x] 7.5 `ImportAlbums.razor` plus `ImportAlbums.razor.css`: `<PageTitle>` "Import Albums · Surfits Setlists", source buttons as a `.segmented` group, the artist input and Search button stacked below 768 px, and album rows that wrap cleanly. Verify: at 360 px, searching an artist on MusicBrainz (checked with Deezer in headless Chrome, because MusicBrainz answered 503 at the time; the page code is source-independent), expanding a Tracklist Preview and importing an album work without sideways scrolling; "Imported ✓" is shown in the success colour.
+- [x] 7.6 `NotFound.razor` gets `<PageTitle>Not Found · Surfits Setlists</PageTitle>`, and `Error.razor` gets "Error · Surfits Setlists". Both use the base styles. Verify: `/does-not-exist` returns 404 and the styled Not Found page shows that tab title at 360 px and 1440 px.
 
 ## 8. Print View, final
 

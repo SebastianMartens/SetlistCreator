@@ -9,7 +9,7 @@
 @inject ITunesService ITunesService
 @inject DeezerService DeezerService
 
-<PageTitle>Import Albums</PageTitle>
+<PageTitle>Import Albums · Surfits Setlists</PageTitle>
 
 <h1>Import Albums</h1>
 
@@ -24,11 +24,11 @@
 }
 else
 {
-    <ul class="import-list mb-2">
+    <ul class="import-list">
         @foreach (var album in importedAlbums.OrderBy(a => a.Name))
         {
-            <li class="import-list-item d-flex justify-content-between align-items-center">
-                <span>
+            <li class="import-list-item import-row">
+                <span class="import-row-title">
                     <span class="fw-semibold">@album.Name</span>
                     <span class="text-muted"> — @album.Songs.Count songs</span>
                 </span>
@@ -40,11 +40,11 @@ else
 
 <h2>Search &amp; import</h2>
 
-<div class="d-flex gap-2 mb-2">
-    <button class="btn btn-sm @(activeSource == MusicSource.MusicBrainz ? "btn-primary" : "btn-outline-secondary")" @onclick="() => SetSource(MusicSource.MusicBrainz)">MusicBrainz</button>
-    <button class="btn btn-sm @(activeSource == MusicSource.Discogs ? "btn-primary" : "btn-outline-secondary")" @onclick="() => SetSource(MusicSource.Discogs)">Discogs</button>
-    <button class="btn btn-sm @(activeSource == MusicSource.iTunes ? "btn-primary" : "btn-outline-secondary")" @onclick="() => SetSource(MusicSource.iTunes)">iTunes</button>
-    <button class="btn btn-sm @(activeSource == MusicSource.Deezer ? "btn-primary" : "btn-outline-secondary")" @onclick="() => SetSource(MusicSource.Deezer)">Deezer</button>
+<div class="segmented source-switch" role="group" aria-label="Music source">
+    <button type="button" aria-pressed="@(activeSource == MusicSource.MusicBrainz ? "true" : "false")" @onclick="() => SetSource(MusicSource.MusicBrainz)">MusicBrainz</button>
+    <button type="button" aria-pressed="@(activeSource == MusicSource.Discogs ? "true" : "false")" @onclick="() => SetSource(MusicSource.Discogs)">Discogs</button>
+    <button type="button" aria-pressed="@(activeSource == MusicSource.iTunes ? "true" : "false")" @onclick="() => SetSource(MusicSource.iTunes)">iTunes</button>
+    <button type="button" aria-pressed="@(activeSource == MusicSource.Deezer ? "true" : "false")" @onclick="() => SetSource(MusicSource.Deezer)">Deezer</button>
 </div>
 
 @if (activeSource == MusicSource.Discogs && !DiscogsService.IsConfigured)
@@ -56,9 +56,9 @@ else
 }
 else
 {
-    <div class="mb-2">
+    <div class="artist-search">
         <label class="form-label" for="artistSearch">Artist name</label>
-        <div class="d-flex gap-2">
+        <div class="search-row">
             <input id="artistSearch" class="form-control" @bind="searchQuery" @onkeydown="OnSearchKeyDown" placeholder="e.g. Surfits" />
             <button class="btn btn-primary" @onclick="SearchArtists" disabled="@isLoading">Search</button>
         </div>
@@ -118,9 +118,9 @@ else
                     var isExpanded = expandedAlbumIds.Contains(album.Id);
                     var isLoadingPreview = loadingPreviewIds.Contains(album.Id);
                     <li class="import-list-item">
-                        <div class="d-flex justify-content-between align-items-center">
-                            <div class="d-flex align-items-center gap-2">
-                                <button class="btn btn-sm btn-link p-0 text-decoration-none" title="Toggle tracklist"
+                        <div class="import-row">
+                            <div class="import-row-title">
+                                <button class="btn btn-sm btn-link" title="Toggle tracklist" aria-label="Toggle tracklist" aria-expanded="@(isExpanded ? "true" : "false")"
                                         @onclick="() => TogglePreview(album)">@(isExpanded ? "▲" : "▼")</button>
                                 <span>
                                     <span class="fw-semibold">@album.Title</span>
@@ -151,11 +151,11 @@ else
                         {
                             @if (isLoadingPreview)
                             {
-                                <p class="text-muted small ps-3 mb-0 mt-1">Loading tracklist…</p>
+                                <p class="text-muted small preview-note">Loading tracklist…</p>
                             }
                             else if (previewCache.TryGetValue(album.Id, out var preview))
                             {
-                                <ol class="small ps-4 mb-0 mt-1">
+                                <ol class="small preview-list">
                                     @foreach (var song in preview.Songs)
                                     {
                                         <li>
