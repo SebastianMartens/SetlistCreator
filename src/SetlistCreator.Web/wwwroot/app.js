@@ -44,3 +44,27 @@ window.setlistPrint = function (itemCount) {
     window.onafterprint = afterPrint;
     window.print();
 };
+
+// Setlist Builder: rows are draggable from 768 px (design.md D9). Tells the page when the
+// window crosses that width, so a long press on a phone scrolls instead of starting a drag.
+window.setlistLayout = (function () {
+    let watcher = null;
+
+    return {
+        watchDragging: function (dotNetReference) {
+            this.unwatchDragging();
+            const query = window.matchMedia('(min-width: 768px)');
+            const onChange = function (event) {
+                dotNetReference.invokeMethodAsync('OnDraggingEnabledChanged', event.matches);
+            };
+            query.addEventListener('change', onChange);
+            watcher = { query: query, onChange: onChange };
+            return query.matches;
+        },
+        unwatchDragging: function () {
+            if (!watcher) return;
+            watcher.query.removeEventListener('change', watcher.onChange);
+            watcher = null;
+        }
+    };
+})();

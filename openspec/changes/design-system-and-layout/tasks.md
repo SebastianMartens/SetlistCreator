@@ -75,7 +75,7 @@ Run the app locally with `$env:Setlist__DatabasePath = "$env:TEMP\setlists-issue
 
 ## 7. Pages
 
-- [ ] 7.1 `Home.razor` plus `Home.razor.css`, layout (design.md D5, D7):
+- [x] 7.1 `Home.razor` plus `Home.razor.css`, layout (design.md D5, D7):
   - `<PageTitle>` and `h1` become "Surfits Setlists".
   - Two `.panel`s, the "Current setlist" panel **first in the DOM**, then the add panel. The add panel holds the "Album song" form (with the search), then "Manual song" and "Break" as one-row forms with visually hidden labels.
   - From 1024 px, `grid-template-areas: "add setlist"` (`5fr 7fr`) puts the add panel on the left. Below 1024 px they are stacked in DOM order.
@@ -86,13 +86,13 @@ Run the app locally with `$env:Setlist__DatabasePath = "$env:TEMP\setlists-issue
   - at 360 px the setlist is above the add panel;
   - adding from an album, from the search (focus returns to the search box), a Break and a Manual Song still works, with the same error messages for an invalid duration;
   - the Duplicate Song Marker is visible.
-- [ ] 7.2 Add-form switch in `Home.razor` (design.md D7): the `AddForm` enum, the `visibleAddForm` field, `ShowAddForm`, a `.segmented` switch with `aria-pressed` buttons "Album song", "Manual song" and "Break", and the `add-form--hidden` class with `display: none` only below 1024 px. Verify, against the "Add Form Switch On Narrow Screens" scenarios:
+- [x] 7.2 Add-form switch in `Home.razor` (design.md D7): the `AddForm` enum, the `visibleAddForm` field, `ShowAddForm`, a `.segmented` switch with `aria-pressed` buttons "Album song", "Manual song" and "Break", and the `add-form--hidden` class with `display: none` only below 1024 px. Verify, against the "Add Form Switch On Narrow Screens" scenarios:
   - at 360 px only the selected form is shown;
   - switching doesn't change or save the Setlist (the `/setlists` item count is unchanged);
   - the selection stays after adding a manual song;
   - text typed in a hidden form is still there after switching back;
   - widening to 1280 px shows all forms and hides the switch.
-- [ ] 7.3 Item rows and move buttons in `Home.razor` (design.md D9):
+- [x] 7.3 Item rows and move buttons in `Home.razor` (design.md D9):
   - One `<li>` per item, with the shared drag attributes and one action group (▲ `aria-label="Move up"`, disabled on the first item; ▼ `aria-label="Move down"`, disabled on the last; ✕). Only the content is switched by item type.
   - `MoveItemUp`/`MoveItemDown` call `setlist.MoveItem` and then `AutoSave()`.
   - Below 768 px: no grip, rows not draggable (D9: `matchMedia` hook in `app.js`, or the CSS-only fallback), the duration as a second line, and 44 × 44 px buttons.
