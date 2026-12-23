@@ -115,9 +115,9 @@ Run the app locally with `$env:Setlist__DatabasePath = "$env:TEMP\setlists-issue
 
 ## 8. Print View, final
 
-- [ ] 8.1 Restyle the on-screen print controls (outside `.print-sheet`) as pills with the shared button classes. Verify: `/print/{id}` on screen shows the new controls and the scrolling preview; the sheet markup still contains only `print-sheet*` classes.
-- [ ] 8.2 Print "Short" and "Long" to PDF from a 1440 px window and "Long" again from a 400 px window, now with the full restyle. Verify: each PDF is one A4 page with no app chrome, no logo and no app name; black text on white; the font family, header (not uppercase) and row dividers match the baseline from 1.2; the two "Long" PDFs have the same font size.
-- [ ] 8.3 Compare the PDFs from 8.2 with the baseline from 1.2 and those from 3.2, and note any font size difference in the PR (expected only where long names wrap differently because of the fixed 180 mm width). Verify: a difference note (or "identical") is in the PR description.
+- [x] 8.1 Restyle the on-screen print controls (outside `.print-sheet`) as pills with the shared button classes. Verify: `/print/{id}` on screen shows the new controls and the scrolling preview; the sheet markup still contains only `print-sheet*` classes.
+- [x] 8.2 Print "Short" and "Long" to PDF from a 1440 px window and "Long" again from a 400 px window, now with the full restyle. Verify: each PDF is one A4 page with no app chrome, no logo and no app name; black text on white; the font family, header (not uppercase) and row dividers match the baseline from 1.2; the two "Long" PDFs have the same font size. (Result: all PDFs are one A4 page without chrome, logo or app name; header not uppercase, Helvetica/Arial, black text, #444 header detail, #ccc dividers and #6c757d break name as in the baseline. "Long" is 56 px from both the 1440 px and the 400 px window.)
+- [x] 8.3 Compare the PDFs from 8.2 with the baseline from 1.2 and those from 3.2, and note any font size difference in the PR (expected only where long names wrap differently because of the fixed 180 mm width). Verify: a difference note (or "identical") is in the PR description. (Result for the PR: identical typography and colours; font size "Long" 63 to 56 px and "Short" 100 to 93 px against the baseline, the same as after 3.2 and unchanged by the restyle. The baseline clipped the last row of both sheets, because it fitted in the wide screen layout and printed at 180 mm.)
 
 ## 9. Clean-up and verification
 
