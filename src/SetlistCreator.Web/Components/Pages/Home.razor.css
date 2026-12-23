@@ -280,3 +280,32 @@
         border-top: 1px solid var(--color-border);
     }
 }
+
+/* ---- Highlight of the row that was just moved (the class stays, the animation ends transparent) ----
+   The two keyframes are identical; data-move-phase alternates between them so that a second move onto
+   the same row restarts the animation. */
+
+.setlist-row.is-moved[data-move-phase="0"] {
+    animation: moved-a 1.4s ease-out;
+}
+
+.setlist-row.is-moved[data-move-phase="1"] {
+    animation: moved-b 1.4s ease-out;
+}
+
+@keyframes moved-a {
+    from { background-color: var(--color-highlight); box-shadow: inset 3px 0 0 var(--color-accent); }
+    to { background-color: transparent; box-shadow: inset 3px 0 0 transparent; }
+}
+
+@keyframes moved-b {
+    from { background-color: var(--color-highlight); box-shadow: inset 3px 0 0 var(--color-accent); }
+    to { background-color: transparent; box-shadow: inset 3px 0 0 transparent; }
+}
+
+/* No fade: the same highlight stays static for the period, then disappears. */
+@media (prefers-reduced-motion: reduce) {
+    .setlist-row.is-moved[data-move-phase] {
+        animation-timing-function: step-end;
+    }
+}

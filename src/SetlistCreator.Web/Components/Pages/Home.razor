@@ -61,7 +61,8 @@
                     {
                         songNumber++;
                     }
-                    <li class="list-group-item setlist-row @(isBreak ? "setlist-row--break" : "") @(dragOverIndex == index ? "drag-target" : "")"
+                    <li class="list-group-item setlist-row @(isBreak ? "setlist-row--break" : "") @(dragOverIndex == index ? "drag-target" : "") @(movedIndex == index ? "is-moved" : "")"
+                        data-move-phase="@(movedIndex == index ? moveCount % 2 : null)"
                         draggable="@(draggingEnabled ? "true" : "false")"
                         @ondragstart="() => OnDragStart(index)"
                         @ondragover="() => OnDragOver(index)"
@@ -226,6 +227,10 @@
     private readonly Dictionary<int, ElementReference> moveUpButtons = [];
     private readonly Dictionary<int, ElementReference> moveDownButtons = [];
     private (int Index, bool Up)? pendingFocus;
+    // The row of the item that was moved last, highlighted by CSS for a moment so it is easy to find again.
+    // moveCount alternates the animation name, so a second move onto the same row restarts the animation.
+    private int? movedIndex;
+    private int moveCount;
 
     private enum AddForm { AlbumSong, ManualSong, Break }
 
@@ -249,6 +254,7 @@
             return;
         }
 
+        movedIndex = null;
         errorMessage = null;
         successMessage = null;
 
@@ -336,6 +342,7 @@
 
     private void AddSongFromAlbum()
     {
+        movedIndex = null;
         errorMessage = null;
         successMessage = null;
 
@@ -352,6 +359,7 @@
 
     private async Task AddSearchedSong(Song song)
     {
+        movedIndex = null;
         errorMessage = null;
         successMessage = null;
         SetlistService.AddSong(setlist, song);
@@ -362,6 +370,7 @@
 
     private void AddManualSong()
     {
+        movedIndex = null;
         errorMessage = null;
         successMessage = null;
 
@@ -380,6 +389,7 @@
 
     private void AddBreak()
     {
+        movedIndex = null;
         errorMessage = null;
         successMessage = null;
 
@@ -466,6 +476,7 @@
         }
 
         setlist.Items.RemoveAt(index);
+        movedIndex = null;
         AutoSave();
     }
 
@@ -481,6 +492,7 @@
         }
 
         setlist.MoveItem(fromIndex, toIndex);
+        MarkMoved(toIndex);
         AutoSave();
 
         // Rows have no key (items are values and may repeat), so the button that was clicked now belongs
@@ -492,6 +504,12 @@
     }
 
 
+    private void MarkMoved(int newIndex)
+    {
+        movedIndex = newIndex;
+        moveCount++;
+    }
+
     private void OnDragStart(int index) => dragFromIndex = index;
 
     private void OnDragOver(int index) => dragOverIndex = index;
@@ -501,7 +519,9 @@
         if (dragFromIndex is int from && from != index && IsItemIndex(from) && IsItemIndex(index))
         {
             // Dropping places the item before the target row.
-            setlist.MoveItem(from, from < index ? index - 1 : index);
+            var target = from < index ? index - 1 : index;
+            setlist.MoveItem(from, target);
+            MarkMoved(target);
             AutoSave();
         }
         dragFromIndex = null;
