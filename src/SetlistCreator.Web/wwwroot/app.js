@@ -47,7 +47,7 @@ window.setlistPrint = function (itemCount) {
 
 // Setlist Builder: rows are draggable from 768 px (design.md D9). Tells the page when the
 // window crosses that width, so a long press on a phone scrolls instead of starting a drag.
-window.setlistLayout = (function () {
+window.setlistBuilder = (function () {
     let watcher = null;
 
     return {

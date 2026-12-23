@@ -43,13 +43,7 @@
 }
 
 .source-switch {
-    display: flex;
     margin-bottom: var(--space-4);
-}
-
-.source-switch > button {
-    flex: 1;
-    padding-inline: var(--space-2);
 }
 
 .artist-search {

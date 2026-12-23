@@ -131,3 +131,9 @@ Run the app locally with `$env:Setlist__DatabasePath = "$env:TEMP\setlists-issue
   - no `style=` attributes remain in `Components/Pages/*.razor`;
   - `grep -rn "Setlist Creator" src/SetlistCreator.Web/Components` returns nothing.
 - [ ] 9.7 Real phone check (Sebastian or the reviewer, if a phone can reach the dev machine). Verify: the tab bar stays at the bottom while scrolling, adding items works through each form of the switch, ▲/▼ reorder with autosave and a long press starts no drag, and the Manage Setlists cards work by touch. (Open: needs a real phone; headless Chrome checks of the tab bar, the switch, the move buttons and the cards are done.)
+
+## 10. Review fixes
+
+- [x] 10.1 Move and remove handlers in `Home.razor` ignore indices that no longer exist (a stale click after the list changed), and focus follows the moved item to its new row. Verify: a fast ✕ then ▼ leaves the circuit alive; ▲ then Enter on the focused button moves the same song up again.
+- [x] 10.2 The print sheet rules are written once (`PrintSetlist.razor.css`), the screen preview overrides them in `@media screen` while `body.setlist-print-sizing` is absent. Verify: the PDFs have byte-identical content streams to those before the change (one page, 56 and 93 px, from the 400 px and the 1440 px window).
+- [x] 10.3 Shared `.segmented--fill` for the Builder and Import switches, `max-width` media queries for narrow-only rules, token clean-ups (`--font-weight-medium`, `--color-danger-solid`, `--color-bar` from `--color-surface-deep`), `window.setlistBuilder`, tidier `@code` order, test nits. Verify: build, tests and `openspec validate --all` pass.

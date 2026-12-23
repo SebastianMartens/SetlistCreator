@@ -103,7 +103,7 @@
 /* The break name and its duration are accent text: muted text is only 4.3:1 on the break row. */
 .setlist-break-name {
     font-family: var(--font-family-heading);
-    font-weight: 500;
+    font-weight: var(--font-weight-medium);
     letter-spacing: .08em;
     text-transform: uppercase;
     color: var(--color-accent-text);
@@ -154,31 +154,11 @@
 /* ---- Add panel ---- */
 
 .add-switch {
-    display: flex;
     margin-bottom: var(--space-4);
-}
-
-.add-switch > button {
-    flex: 1;
-    padding-inline: var(--space-2);
-    white-space: nowrap;
 }
 
 .add-form-title {
     margin-bottom: var(--space-2);
-}
-
-/* Below 1024 px the switch names the form, so the headings stay only for screen readers. */
-.add-heading,
-.add-form-title {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    margin: -1px;
-    padding: 0;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
 }
 
 .search-results {
@@ -217,10 +197,23 @@
     grid-column: 1 / -1;
 }
 
-/* Below 1024 px only the form chosen in the switch is shown. Hidden forms stay rendered, so typed text is kept. */
+/* Below 1024 px only the form chosen in the switch is shown. Hidden forms stay rendered, so typed text is kept.
+   The switch names the form, so the headings stay only for screen readers. */
 @media (max-width: 1023.98px) {
     .add-form--hidden {
         display: none;
+    }
+
+    .add-heading,
+    .add-form-title {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        margin: -1px;
+        padding: 0;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
     }
 }
 
@@ -279,21 +272,6 @@
 
     .add-switch {
         display: none;
-    }
-
-    .add-heading,
-    .add-form-title {
-        position: static;
-        width: auto;
-        height: auto;
-        margin: 0 0 var(--space-3);
-        overflow: visible;
-        clip-path: none;
-        white-space: normal;
-    }
-
-    .add-form-title {
-        margin-bottom: var(--space-2);
     }
 
     .add-form + .add-form {

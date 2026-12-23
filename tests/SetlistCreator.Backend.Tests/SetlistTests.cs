@@ -38,9 +38,9 @@ public sealed class SetlistTests
     public void Moving_a_break_works_like_moving_a_song()
     {
         var setlist = new Setlist();
-        setlist.Items.Add(Song("A"));
+        setlist.Items.Add(SongItem("A"));
         setlist.Items.Add(SetlistItem.FromBreak("X", TimeSpan.FromMinutes(15)));
-        setlist.Items.Add(Song("B"));
+        setlist.Items.Add(SongItem("B"));
 
         setlist.MoveItem(1, 0);
 
@@ -59,18 +59,25 @@ public sealed class SetlistTests
     }
 
     [Fact]
-    public void Moving_one_of_two_equal_items_addresses_it_by_position()
+    public void Moving_one_of_two_items_with_the_same_name_addresses_it_by_position()
     {
-        // The same Song can be on a Setlist twice; equal items are told apart by position only.
-        var setlist = SetlistOf("A", "B", "A");
+        // The same Song can be on a Setlist twice; such items are told apart by position only.
+        var setlist = new Setlist();
+        setlist.Items.Add(SongItem("A", minutes: 3));
+        setlist.Items.Add(SongItem("B"));
+        setlist.Items.Add(SongItem("A", minutes: 5));
 
         setlist.MoveItem(2, 0);
 
         Assert.Equal(["A", "A", "B"], Names(setlist));
+        Assert.Equal(TimeSpan.FromMinutes(5), setlist.Items[0].Duration);
+        Assert.Equal(TimeSpan.FromMinutes(3), setlist.Items[1].Duration);
     }
 
     [Theory]
+    [InlineData(-1, 0)]
     [InlineData(-1, 1)]
+    [InlineData(0, 3)]
     [InlineData(3, 1)]
     [InlineData(1, -1)]
     [InlineData(1, 3)]
@@ -88,13 +95,13 @@ public sealed class SetlistTests
         var setlist = new Setlist();
         foreach (var title in songTitles)
         {
-            setlist.Items.Add(Song(title));
+            setlist.Items.Add(SongItem(title));
         }
 
         return setlist;
     }
 
-    private static SetlistItem Song(string title) => new(SetlistItemType.Song, title, TimeSpan.FromMinutes(3));
+    private static SetlistItem SongItem(string title, int minutes = 3) => new(SetlistItemType.Song, title, TimeSpan.FromMinutes(minutes));
 
     private static string[] Names(Setlist setlist) => setlist.Items.Select(item => item.Name).ToArray();
 }

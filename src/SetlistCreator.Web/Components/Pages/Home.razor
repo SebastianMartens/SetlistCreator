@@ -86,8 +86,10 @@
                         <span class="setlist-row-duration">@FormatDuration(item.Duration)</span>
                         <span class="setlist-row-actions">
                             <button type="button" class="btn btn-sm btn-icon btn-outline-secondary" aria-label="Move up" title="Move up"
+                                    @ref="moveUpButtons[index]"
                                     disabled="@(index == 0)" @onclick="() => MoveItemUp(index)">&#x25B2;</button>
                             <button type="button" class="btn btn-sm btn-icon btn-outline-secondary" aria-label="Move down" title="Move down"
+                                    @ref="moveDownButtons[index]"
                                     disabled="@(index == setlist.Items.Count - 1)" @onclick="() => MoveItemDown(index)">&#x25BC;</button>
                             <button type="button" class="btn btn-sm btn-icon btn-outline-danger" aria-label="Remove" title="Remove" @onclick="() => RemoveItem(index)">&#x2715;</button>
                         </span>
@@ -104,7 +106,7 @@
     <section class="panel builder-add" aria-labelledby="addHeading">
         <h2 id="addHeading" class="add-heading">Add to setlist</h2>
 
-        <div class="segmented add-switch" role="group" aria-label="Choose what to add">
+        <div class="segmented segmented--fill add-switch" role="group" aria-label="Choose what to add">
             <button type="button" aria-pressed="@(visibleAddForm == AddForm.AlbumSong ? "true" : "false")" @onclick="() => ShowAddForm(AddForm.AlbumSong)">Album song</button>
             <button type="button" aria-pressed="@(visibleAddForm == AddForm.ManualSong ? "true" : "false")" @onclick="() => ShowAddForm(AddForm.ManualSong)">Manual song</button>
             <button type="button" aria-pressed="@(visibleAddForm == AddForm.Break ? "true" : "false")" @onclick="() => ShowAddForm(AddForm.Break)">Break</button>
@@ -220,6 +222,10 @@
     private bool draggingEnabled = true;
     private AddForm visibleAddForm = AddForm.AlbumSong;
     private DotNetObjectReference<Home>? selfReference;
+    // After a move, focus follows the moved item to its new row (rows are positional, see MoveItem).
+    private readonly Dictionary<int, ElementReference> moveUpButtons = [];
+    private readonly Dictionary<int, ElementReference> moveDownButtons = [];
+    private (int Index, bool Up)? pendingFocus;
 
     private enum AddForm { AlbumSong, ManualSong, Break }
 
@@ -235,53 +241,6 @@
         selectedAlbumId = albums[0].Id;
         UpdateAlbumSongs();
     }
-
-    private void OnAlbumChanged() => UpdateAlbumSongs();
-
-    protected override async Task OnAfterRenderAsync(bool firstRender)
-    {
-        if (!firstRender)
-        {
-            return;
-        }
-
-        selfReference = DotNetObjectReference.Create(this);
-        var enabled = await JS.InvokeAsync<bool>("setlistLayout.watchDragging", selfReference);
-        if (enabled != draggingEnabled)
-        {
-            draggingEnabled = enabled;
-            StateHasChanged();
-        }
-    }
-
-    [JSInvokable]
-    public void OnDraggingEnabledChanged(bool enabled)
-    {
-        draggingEnabled = enabled;
-        StateHasChanged();
-    }
-
-    public async ValueTask DisposeAsync()
-    {
-        if (selfReference is null)
-        {
-            return; // never rendered interactively (prerender only), nothing to unregister
-        }
-
-        selfReference.Dispose();
-        try
-        {
-            await JS.InvokeVoidAsync("setlistLayout.unwatchDragging");
-        }
-        catch (JSDisconnectedException)
-        {
-            // The circuit is gone, there is nothing left to unregister.
-        }
-    }
-
-    private void ShowAddForm(AddForm form) => visibleAddForm = form;
-
-    private string? HiddenUnless(AddForm form) => visibleAddForm == form ? null : "add-form--hidden";
 
     protected override void OnParametersSet()
     {
@@ -308,6 +267,66 @@
             errorMessage = ex.Message;
         }
     }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            selfReference = DotNetObjectReference.Create(this);
+            var enabled = await JS.InvokeAsync<bool>("setlistBuilder.watchDragging", selfReference);
+            if (enabled != draggingEnabled)
+            {
+                draggingEnabled = enabled;
+                StateHasChanged();
+            }
+        }
+
+        if (pendingFocus is { } target)
+        {
+            pendingFocus = null;
+            var buttons = target.Up ? moveUpButtons : moveDownButtons;
+            if (buttons.TryGetValue(target.Index, out var button))
+            {
+                await button.FocusAsync();
+            }
+        }
+    }
+
+    [JSInvokable]
+    public void OnDraggingEnabledChanged(bool enabled)
+    {
+        draggingEnabled = enabled;
+        StateHasChanged();
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        if (selfReference is null)
+        {
+            return; // never rendered interactively (prerender only), nothing to unregister
+        }
+
+        try
+        {
+            await JS.InvokeVoidAsync("setlistBuilder.unwatchDragging");
+        }
+        catch (JSDisconnectedException)
+        {
+            // The circuit is gone, there is nothing left to unregister.
+        }
+        finally
+        {
+            selfReference.Dispose();
+        }
+    }
+
+    // ---- UI handlers ----
+
+    private void OnAlbumChanged() => UpdateAlbumSongs();
+
+    private void ShowAddForm(AddForm form) => visibleAddForm = form;
+
+    private string? HiddenUnless(AddForm form) => visibleAddForm == form ? null : "add-form--hidden";
 
     private void UpdateAlbumSongs()
     {
@@ -435,23 +454,43 @@
         }
     }
 
+    // The disabled attribute exists only in the browser. A click can reach the server after the list has
+    // changed (a double-tapped button), so handlers ignore indices that no longer exist.
+    private bool IsItemIndex(int index) => index >= 0 && index < setlist.Items.Count;
+
     private void RemoveItem(int index)
     {
+        if (!IsItemIndex(index))
+        {
+            return;
+        }
+
         setlist.Items.RemoveAt(index);
         AutoSave();
     }
 
-    private void MoveItemUp(int index)
+    private void MoveItemUp(int index) => MoveItem(index, index - 1);
+
+    private void MoveItemDown(int index) => MoveItem(index, index + 1);
+
+    private void MoveItem(int fromIndex, int toIndex)
     {
-        setlist.MoveItem(index, index - 1);
+        if (!IsItemIndex(fromIndex) || !IsItemIndex(toIndex))
+        {
+            return;
+        }
+
+        setlist.MoveItem(fromIndex, toIndex);
         AutoSave();
+
+        // Rows have no key (items are values and may repeat), so the button that was clicked now belongs
+        // to the neighbour. Focus the same kind of button on the moved item's new row, or the other one
+        // if that button is disabled there.
+        var movedUp = toIndex < fromIndex;
+        var atEnd = movedUp ? toIndex == 0 : toIndex == setlist.Items.Count - 1;
+        pendingFocus = (toIndex, atEnd ? !movedUp : movedUp);
     }
 
-    private void MoveItemDown(int index)
-    {
-        setlist.MoveItem(index, index + 1);
-        AutoSave();
-    }
 
     private void OnDragStart(int index) => dragFromIndex = index;
 
@@ -459,7 +498,7 @@
 
     private void OnDrop(int index)
     {
-        if (dragFromIndex is int from && from != index)
+        if (dragFromIndex is int from && from != index && IsItemIndex(from) && IsItemIndex(index))
         {
             // Dropping places the item before the target row.
             setlist.MoveItem(from, from < index ? index - 1 : index);

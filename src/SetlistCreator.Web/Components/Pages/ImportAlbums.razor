@@ -40,7 +40,7 @@ else
 
 <h2>Search &amp; import</h2>
 
-<div class="segmented source-switch" role="group" aria-label="Music source">
+<div class="segmented segmented--fill source-switch" role="group" aria-label="Music source">
     <button type="button" aria-pressed="@(activeSource == MusicSource.MusicBrainz ? "true" : "false")" @onclick="() => SetSource(MusicSource.MusicBrainz)">MusicBrainz</button>
     <button type="button" aria-pressed="@(activeSource == MusicSource.Discogs ? "true" : "false")" @onclick="() => SetSource(MusicSource.Discogs)">Discogs</button>
     <button type="button" aria-pressed="@(activeSource == MusicSource.iTunes ? "true" : "false")" @onclick="() => SetSource(MusicSource.iTunes)">iTunes</button>

@@ -2,79 +2,17 @@
  * The printed A4 sheet.
  *
  * The sheet is styled only here, with its own classes, so that the app's visual style and its
- * responsive rules can't change the paper (design.md D6). The sheet rules exist twice, with identical
- * declarations: under `@media print` (what is printed) and under `body.setlist-print-sizing` (what
- * app.js measures before printing). Keep the two blocks identical; only `width` differs.
+ * responsive rules can't change the paper (design.md D6). Its rules are written once, unconditionally:
+ * the same rules apply while app.js measures (class `setlist-print-sizing` on body) and on paper.
+ * Only the on-screen preview overrides them, and only while that class is absent.
  * Literal colours and fonts are allowed here: the sheet is pinned, independent of the tokens.
  */
 
-/* ---- On-screen preview only (not part of the sheet) ---- */
+/* ---- The sheet ---- */
 
-@media screen {
-    .print-controls {
-        display: flex;
-        flex-wrap: wrap;
-        gap: var(--space-2);
-        margin-bottom: var(--space-4);
-    }
-
-    .print-sheet-header {
-        display: none;
-    }
-
-    .print-sheet-list {
-        list-style: none;
-        margin: 0;
-        padding: 0;
-        overflow-y: auto;
-        max-height: 45vh;
-        background: var(--color-surface);
-        border: 1px solid var(--color-border);
-        border-radius: var(--radius-md);
-    }
-
-    .print-sheet-item {
-        display: flex;
-        align-items: center;
-        padding: 0.2rem 0.6rem;
-        font-size: 0.9rem;
-        border-bottom: 1px solid var(--color-border);
-    }
-
-    .print-sheet-item:last-child {
-        border-bottom: none;
-    }
-
-    .print-sheet-number {
-        font-weight: 600;
-        margin-right: 0.5rem;
-    }
-
-    .print-sheet-break-line {
-        flex: 1;
-        display: flex;
-        align-items: center;
-        gap: 0.5rem;
-    }
-
-    .print-sheet-break-line hr {
-        flex: 1;
-        margin: 0;
-        border: 0;
-        border-top: 1px solid var(--color-accent-text);
-    }
-
-    .print-sheet-break-name {
-        color: var(--color-accent-text);
-    }
-}
-
-/* ---- The sheet while app.js measures it (screen media, class set on body) ---- */
-
-body.setlist-print-sizing .print-sheet {
+.print-sheet {
     display: flex;
     flex-direction: column;
-    width: 180mm;
     height: 267mm;
     box-sizing: border-box;
     font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
@@ -85,12 +23,12 @@ body.setlist-print-sizing .print-sheet {
     page-break-inside: avoid;
 }
 
-body.setlist-print-sizing .print-sheet-header {
+.print-sheet-header {
     display: block;
     margin-bottom: 0.5rem;
 }
 
-body.setlist-print-sizing .print-sheet-header h2 {
+.print-sheet-header h2 {
     margin: 0;
     font-family: inherit;
     font-size: 2rem;
@@ -101,7 +39,7 @@ body.setlist-print-sizing .print-sheet-header h2 {
     letter-spacing: normal;
 }
 
-body.setlist-print-sizing .print-sheet-header p {
+.print-sheet-header p {
     margin: 0.15rem 0 0;
     font-size: 1.1rem;
     font-weight: 400;
@@ -109,24 +47,20 @@ body.setlist-print-sizing .print-sheet-header p {
     color: #444;
 }
 
-body.setlist-print-sizing .print-sheet-list {
+.print-sheet-list {
     display: flex;
     flex-direction: column;
     flex: 1;
-    max-height: none;
     min-height: 0;
     margin: 0;
     padding: 0;
-    background: none;
-    border: 0;
-    border-radius: 0;
     overflow: hidden;
     list-style: none;
     line-height: 1.1;
     page-break-inside: avoid;
 }
 
-body.setlist-print-sizing .print-sheet-item {
+.print-sheet-item {
     flex: 1;
     display: flex;
     align-items: center;
@@ -135,35 +69,90 @@ body.setlist-print-sizing .print-sheet-item {
     border-bottom: 1px solid #ccc;
 }
 
-body.setlist-print-sizing .print-sheet-item:last-child {
+.print-sheet-item:last-child {
     border-bottom: none;
 }
 
-body.setlist-print-sizing .print-sheet-number {
+.print-sheet-number {
     font-weight: 600;
     margin-right: 0.5rem;
 }
 
-body.setlist-print-sizing .print-sheet-break-line {
+.print-sheet-break-line {
     flex: 1;
     display: flex;
     align-items: center;
     gap: 0.5rem;
 }
 
-body.setlist-print-sizing .print-sheet-break-line hr {
+.print-sheet-break-line hr {
     flex: 1;
     margin: 0;
     border: 0;
     border-top: 1px solid #000;
 }
 
-body.setlist-print-sizing .print-sheet-break-name {
+.print-sheet-break-name {
     color: #6c757d;
-    opacity: 1;
 }
 
-/* ---- The sheet on paper ---- */
+/* The printable A4 width, so that the fitting measures the line width that is printed. */
+body.setlist-print-sizing .print-sheet {
+    width: 180mm;
+}
+
+/* ---- On-screen preview (not the sheet): overrides the rules above while app.js is not measuring ---- */
+
+@media screen {
+    .print-controls {
+        display: flex;
+        flex-wrap: wrap;
+        gap: var(--space-2);
+        margin-bottom: var(--space-4);
+    }
+
+    body:not(.setlist-print-sizing) .print-sheet {
+        display: block;
+        height: auto;
+        font-family: inherit;
+        color: inherit;
+        background: none;
+    }
+
+    body:not(.setlist-print-sizing) .print-sheet-header {
+        display: none;
+    }
+
+    body:not(.setlist-print-sizing) .print-sheet-list {
+        display: block;
+        max-height: 45vh;
+        overflow-y: auto;
+        line-height: inherit;
+        background: var(--color-surface);
+        border: 1px solid var(--color-border);
+        border-radius: var(--radius-md);
+    }
+
+    body:not(.setlist-print-sizing) .print-sheet-item {
+        padding: 0.2rem 0.6rem;
+        font-size: 0.9rem;
+        border-bottom: 1px solid var(--color-border);
+    }
+
+    body:not(.setlist-print-sizing) .print-sheet-item:last-child {
+        border-bottom: none;
+    }
+
+    body:not(.setlist-print-sizing) .print-sheet-break-line hr {
+        border-top-color: var(--color-accent-text);
+    }
+
+    body:not(.setlist-print-sizing) .print-sheet-break-name {
+        color: var(--color-accent-text);
+    }
+}
+
+/* ---- Paper ---- */
 
 @media print {
     @page {
@@ -173,96 +162,5 @@ body.setlist-print-sizing .print-sheet-break-name {
 
     .print-controls {
         display: none;
-    }
-
-    .print-sheet {
-        display: flex;
-        flex-direction: column;
-        height: 267mm;
-        box-sizing: border-box;
-        font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
-        color: #000;
-        background: #fff;
-        text-transform: none;
-        letter-spacing: normal;
-        page-break-inside: avoid;
-    }
-
-    .print-sheet-header {
-        display: block;
-        margin-bottom: 0.5rem;
-    }
-
-    .print-sheet-header h2 {
-        margin: 0;
-        font-family: inherit;
-        font-size: 2rem;
-        font-weight: 700;
-        line-height: normal;
-        color: #000;
-        text-transform: none;
-        letter-spacing: normal;
-    }
-
-    .print-sheet-header p {
-        margin: 0.15rem 0 0;
-        font-size: 1.1rem;
-        font-weight: 400;
-        line-height: normal;
-        color: #444;
-    }
-
-    .print-sheet-list {
-        display: flex;
-        flex-direction: column;
-        flex: 1;
-        max-height: none;
-        min-height: 0;
-        margin: 0;
-        padding: 0;
-        background: none;
-        border: 0;
-        border-radius: 0;
-        overflow: hidden;
-        list-style: none;
-        line-height: 1.1;
-        page-break-inside: avoid;
-    }
-
-    .print-sheet-item {
-        flex: 1;
-        display: flex;
-        align-items: center;
-        padding: 0;
-        font-size: inherit;
-        border-bottom: 1px solid #ccc;
-    }
-
-    .print-sheet-item:last-child {
-        border-bottom: none;
-    }
-
-    .print-sheet-number {
-        font-weight: 600;
-        margin-right: 0.5rem;
-    }
-
-    .print-sheet-break-line {
-        flex: 1;
-        display: flex;
-        align-items: center;
-        gap: 0.5rem;
-    }
-
-    .print-sheet-break-line hr {
-        flex: 1;
-        margin: 0;
-        border: 0;
-        border-top: 1px solid #000;
-    }
-
-    .print-sheet-break-name {
-        color: #6c757d;
-        opacity: 1;
     }
 }

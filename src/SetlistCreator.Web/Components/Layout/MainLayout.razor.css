@@ -41,7 +41,7 @@
 .brand-text {
     font-family: var(--font-family-heading);
     font-size: var(--font-size-lg);
-    font-weight: 500;
+    font-weight: var(--font-weight-medium);
     letter-spacing: .12em;
     text-transform: uppercase;
 }
