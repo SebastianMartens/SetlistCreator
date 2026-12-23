@@ -384,9 +384,8 @@
     {
         if (dragFromIndex is int from && from != index)
         {
-            var item = setlist.Items[from];
-            setlist.Items.RemoveAt(from);
-            setlist.Items.Insert(from < index ? index - 1 : index, item);
+            // Dropping places the item before the target row.
+            setlist.MoveItem(from, from < index ? index - 1 : index);
             AutoSave();
         }
         dragFromIndex = null;

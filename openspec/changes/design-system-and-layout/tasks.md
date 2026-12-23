@@ -8,7 +8,7 @@ Run the app locally with `$env:Setlist__DatabasePath = "$env:TEMP\setlists-issue
 
 ## 2. Domain: moving a Setlist Item
 
-- [ ] 2.1 Add `tests/SetlistCreator.Backend.Tests/SetlistTests.cs` with behaviour-named tests for `Setlist.MoveItem(int fromIndex, int toIndex)`, one per scenario of the `setlist-composition` delta "Moving A Setlist Item":
+- [x] 2.1 Add `tests/SetlistCreator.Backend.Tests/SetlistTests.cs` with behaviour-named tests for `Setlist.MoveItem(int fromIndex, int toIndex)`, one per scenario of the `setlist-composition` delta "Moving A Setlist Item":
   - up one position;
   - down one position;
   - the other items keep their relative order (`MoveItem(0, 3)` on A, B, C, D gives B, C, D, A);
@@ -17,8 +17,8 @@ Run the app locally with `$env:Setlist__DatabasePath = "$env:TEMP\setlists-issue
   - an out-of-range `fromIndex` or `toIndex` (including -1 and `Count`) throws `ArgumentOutOfRangeException` and leaves `Items` unchanged.
 
   Verify: the tests fail before 2.2.
-- [ ] 2.2 Implement `MoveItem` in `src/SetlistCreator.Backend/Models/Setlist.cs` (guard clauses, then remove and insert), with an XML doc comment. Verify: `dotnet test SetlistCreator.slnx` is green, including the new tests.
-- [ ] 2.3 Change `OnDrop` in `Home.razor` to call `setlist.MoveItem(from, from < index ? index - 1 : index)` instead of editing `Items` itself (design.md D9). Verify, by hand on desktop before any restyle: A, B, C, D with A dropped on C gives B, A, C, D; D dropped on B gives A, D, B, C; dropping on itself changes nothing; each change is autosaved (reload `/?setlistId=<id>`).
+- [x] 2.2 Implement `MoveItem` in `src/SetlistCreator.Backend/Models/Setlist.cs` (guard clauses, then remove and insert), with an XML doc comment. Verify: `dotnet test SetlistCreator.slnx` is green, including the new tests.
+- [x] 2.3 Change `OnDrop` in `Home.razor` to call `setlist.MoveItem(from, from < index ? index - 1 : index)` instead of editing `Items` itself (design.md D9). Verify, by hand on desktop before any restyle: A, B, C, D with A dropped on C gives B, A, C, D; D dropped on B gives A, D, B, C; dropping on itself changes nothing; each change is autosaved (reload `/?setlistId=<id>`).
 
 ## 3. Print sheet decoupling (before any shared restyle, design.md D6)
 
