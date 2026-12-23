@@ -1,12 +1,19 @@
 ﻿@inherits LayoutComponentBase
 
 <div class="page">
-    <div class="sidebar">
-        <NavMenu />
-    </div>
+    <header class="app-bar">
+        <div class="app-bar-inner">
+            <a class="brand" href="/">
+                <img src="images/surfits-logo.png" alt="Surfits" width="541" height="88" />
+                <span class="brand-text">Setlists</span>
+            </a>
+            <NavMenu />
+        </div>
+        <div class="checker" aria-hidden="true"></div>
+    </header>
 
     <main>
-        <article class="content px-4">
+        <article>
             @Body
         </article>
     </main>

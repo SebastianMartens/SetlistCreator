@@ -69,6 +69,13 @@ modifies it, so there is no separate save button in normal use.
 A new **Saved Setlist** with a new id and the same **Gig Info** and **Setlist
 Item**s as the original.
 
+### Move (a Setlist Item)
+Changing the position of one **Setlist Item** on a **Setlist**; the other items
+keep their relative order. Items are addressed by position, not by value, because
+the same **Song** can be on a Setlist twice. In the **Setlist Builder** a move is
+made with the move up/down buttons or by drag and drop, and is followed by
+**Autosave**. Code: `Setlist.MoveItem`.
+
 ## Albums & Music Sources
 
 ### Album
@@ -129,3 +136,10 @@ page. Code: `PrintSetlist.razor`, `window.setlistPrint` in `app.js`.
 In the **Setlist Builder**, a **Song** whose title already appears on the working
 **Setlist** is greyed out in the album and search lists. It can still be added
 again.
+
+### Add Form
+One of the **Setlist Builder**'s three ways to add a **Setlist Item**: "Album
+song" (pick a **Song** from an **Imported Album**, by search or drop-downs),
+"Manual song" (a **Manual Song**) and "Break" (a **Break**). On wide screens
+all three are visible at once; on narrower screens a switch shows one at a
+time, which is screen state only. Code: `AddForm` in `Home.razor`.

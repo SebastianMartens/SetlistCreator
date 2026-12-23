@@ -7,11 +7,11 @@ Lets a person search a Music Source for an artist, browse that artist's albums, 
 ## Requirements
 
 ### Requirement: Import Albums Page
-The Web app SHALL expose the Import Albums page at the route `/import`, rendered with the Interactive Server render mode, with the page title "Import Albums". The page SHALL offer four Music Source buttons in the order MusicBrainz, Discogs, iTunes, Deezer, with MusicBrainz selected when the page opens, and the selected source SHALL be highlighted.
+The Web app SHALL expose the Import Albums page at the route `/import`, rendered with the Interactive Server render mode, with the page title "Import Albums · Surfits Setlists". The page SHALL offer four Music Source buttons in the order MusicBrainz, Discogs, iTunes, Deezer, with MusicBrainz selected when the page opens, and the selected source SHALL be highlighted.
 
 #### Scenario: Opening the page
 - **WHEN** a person navigates to `/import`
-- **THEN** the page shows the heading "Import Albums", the "Imported albums" section, the "Search & import" section, and the MusicBrainz button highlighted as the active source
+- **THEN** the page shows the heading "Import Albums", the "Imported albums" section, the "Search & import" section, and the MusicBrainz button highlighted as the active source, and the browser tab reads "Import Albums · Surfits Setlists"
 
 ### Requirement: Imported Albums List
 The page SHALL list all Imported Albums currently held by the album library, ordered by album name, showing each album's name and its song count ("N songs"). When there are none it SHALL show "No albums imported yet.". Each entry SHALL have a "Remove" button that removes that album from the library immediately, without a confirmation step.

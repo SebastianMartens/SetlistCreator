@@ -18,8 +18,8 @@ else
         <a class="btn btn-outline-secondary" href="/?setlistId=@SetlistId">Back to editor</a>
     </div>
 
-    <div class="setlist-print-page">
-        <div class="setlist-print-header">
+    <div class="print-sheet">
+        <div class="print-sheet-header">
             <h2>@(string.IsNullOrWhiteSpace(setlist.VenueName) ? "Setlist" : setlist.VenueName)</h2>
             @if (!string.IsNullOrWhiteSpace(GetPrintHeaderDetails()))
             {
@@ -27,23 +27,24 @@ else
             }
         </div>
 
-        <ul class="list-group setlist-print-content">
+        @* setlist-print-content is only the hook that wwwroot/app.js queries; it has no styles. *@
+        <ul class="print-sheet-list setlist-print-content">
             @{ var songNumber = 0; }
             @foreach (var item in setlist.Items)
             {
                 if (item.Type == SetlistItemType.Song)
                 {
                     songNumber++;
-                    <li class="list-group-item d-flex align-items-center">
-                        <span><span class="fw-semibold me-2">@($"{songNumber}.")</span>@item.Name</span>
+                    <li class="print-sheet-item">
+                        <span><span class="print-sheet-number">@($"{songNumber}.")</span>@item.Name</span>
                     </li>
                 }
                 else
                 {
-                    <li class="list-group-item d-flex align-items-center gap-2 setlist-break-item">
-                        <div class="setlist-break-line" style="flex:1">
+                    <li class="print-sheet-item">
+                        <div class="print-sheet-break-line">
                             <hr />
-                            <span class="text-muted">@item.Name</span>
+                            <span class="print-sheet-break-name">@item.Name</span>
                             <hr />
                         </div>
                     </li>

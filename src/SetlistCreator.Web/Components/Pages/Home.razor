@@ -1,16 +1,17 @@
 @page "/"
 @rendermode InteractiveServer
+@implements IAsyncDisposable
 @using SetlistCreator.Backend.Models
 @using SetlistCreator.Backend.Services
 @inject ISetlistService SetlistService
 @inject NavigationManager NavigationManager
 @inject IJSRuntime JS
 
-<PageTitle>Setlist Creator</PageTitle>
+<PageTitle>Surfits Setlists</PageTitle>
 
-<h1>Setlist Creator</h1>
+<h1>Surfits Setlists</h1>
 
-<p>Create a live show setlist by adding songs from albums, adding manual songs, and inserting breaks.</p>
+<p class="page-intro">Create a live show setlist by adding songs from albums, adding manual songs, and inserting breaks.</p>
 
 @if (!string.IsNullOrWhiteSpace(errorMessage))
 {
@@ -18,103 +19,30 @@
 }
 
 @if (!string.IsNullOrWhiteSpace(successMessage))
-{    
+{
     <div class="alert alert-success" role="alert">@successMessage</div>
 }
 
-<div class="row g-4">
-    <div class="col-md-6">
-        <h2>Album songs</h2>
-        <div class="mb-2">
-            <label class="form-label" for="songSearch">Search songs</label>
-            <input id="songSearch" class="form-control" @bind="songSearchQuery" @bind:event="oninput" placeholder="Type to search across all albums…" />
-        </div>
-        @if (!string.IsNullOrWhiteSpace(songSearchQuery))
-        {
-            @if (!songSearchResults.Any())
-            {
-                <p class="text-muted">No songs found.</p>
-            }
-            else
-            {
-                <ul class="list-group mb-2" style="max-height:240px;overflow-y:auto;">
-                    @foreach (var song in songSearchResults)
-                    {
-                        var alreadyAdded = setlistSongTitles.Contains(song.Title);
-                        <li class="list-group-item d-flex justify-content-between align-items-center @(alreadyAdded ? "text-muted" : "")">
-                            <span>
-                                <span class="fw-semibold">@song.Title</span>
-                                <span class="text-muted small"> — @song.AlbumName (@FormatDuration(song.Duration))</span>
-                            </span>
-                            <button class="btn btn-sm btn-outline-primary" @onclick="() => AddSearchedSong(song)">Add</button>
-                        </li>
-                    }
-                </ul>
-            }
-        }
-        else
-        {
-            <div class="mb-2">
-                <label class="form-label" for="albumSelect">Album</label>
-                <select id="albumSelect" class="form-select" @bind="selectedAlbumId" @bind:after="OnAlbumChanged">
-                    @foreach (var album in albums)
-                    {
-                        <option value="@album.Id">@album.Name</option>
-                    }
-                </select>
-            </div>
-            <div class="mb-2">
-                <label class="form-label" for="songSelect">Song</label>
-                <select id="songSelect" class="form-select" @bind="selectedSongId">
-                    @foreach (var song in albumSongs)
-                    {
-                        <option value="@song.Id" style="@(setlistSongTitles.Contains(song.Title) ? "color:#adb5bd;" : "")">@song.Title (@FormatDuration(song.Duration))</option>
-                    }
-                </select>
-            </div>
-            <button class="btn btn-primary" @onclick="AddSongFromAlbum">Add selected song</button>
-        }
-
-        <h2 class="mt-4">Break</h2>
-        <div class="mb-2">
-            <label class="form-label" for="breakName">Break name</label>
-            <input id="breakName" class="form-control" @bind="breakName" />
-        </div>
-        <div class="mb-2">
-            <label class="form-label" for="breakDuration">Duration (mm:ss)</label>
-            <input id="breakDuration" class="form-control" type="text" placeholder="mm:ss" @bind="breakDuration" />
-        </div>
-        <button class="btn btn-outline-secondary" @onclick="AddBreak">Add break</button>
-
-        <h2 class="mt-4">Manual song</h2>
-        <div class="mb-2">
-            <label class="form-label" for="manualSongTitle">Song title</label>
-            <input id="manualSongTitle" class="form-control" @bind="manualSongTitle" />
-        </div>
-        <div class="mb-2">
-            <label class="form-label" for="manualSongDuration">Duration (mm:ss)</label>
-            <input id="manualSongDuration" class="form-control" type="text" placeholder="mm:ss" @bind="manualSongDuration" />
-        </div>
-        <button class="btn btn-outline-primary" @onclick="AddManualSong">Add manual song</button>
-    </div>
-
-    <div class="col-md-6">
-        <div class="d-flex justify-content-between align-items-center">
-            <h2>Current setlist</h2>
-            <button class="btn btn-outline-secondary btn-sm"
+<div class="builder">
+    <section class="panel builder-current" aria-labelledby="currentSetlistHeading">
+        <div class="panel-header">
+            <h2 id="currentSetlistHeading">Current setlist</h2>
+            <button class="btn btn-primary btn-sm"
                     @onclick="OpenPrintView"
                     disabled="@(setlist.Items.Count == 0)"
                     title="@(setlist.Items.Count == 0 ? "Add at least one item to print." : "Save and open print view")">
                 Print view
             </button>
         </div>
-        <div class="mb-2">
-            <label class="form-label" for="venueName">Venue name</label>
-            <input id="venueName" class="form-control" @bind="setlist.VenueName" @bind:after="AutoSave" />
-        </div>
-        <div class="mb-2">
-            <label class="form-label" for="gigDate">Gig date</label>
-            <InputDate id="gigDate" class="form-control" @bind-Value="setlist.GigDate" @bind-Value:after="AutoSave" />
+        <div class="gig-info">
+            <div>
+                <label class="form-label" for="venueName">Venue name</label>
+                <input id="venueName" class="form-control" @bind="setlist.VenueName" @bind:after="AutoSave" />
+            </div>
+            <div>
+                <label class="form-label" for="gigDate">Gig date</label>
+                <InputDate id="gigDate" class="form-control" @bind-Value="setlist.GigDate" @bind-Value:after="AutoSave" />
+            </div>
         </div>
         @if (setlist.Items.Count == 0)
         {
@@ -123,54 +51,143 @@
         else
         {
             var songNumber = 0;
-            <ul class="list-group builder-setlist">
+            <ul class="list-group">
                 @for (var i = 0; i < setlist.Items.Count; i++)
                 {
                     var item = setlist.Items[i];
                     var index = i;
-                    if (item.Type == SetlistItemType.Song)
+                    var isBreak = item.Type == SetlistItemType.Break;
+                    if (!isBreak)
                     {
                         songNumber++;
-                        <li class="list-group-item d-flex justify-content-between align-items-center @(dragOverIndex == index ? "drag-target" : "")"
-                            draggable="true"
-                            @ondragstart="() => OnDragStart(index)"
-                            @ondragover="() => OnDragOver(index)"
-                            @ondragover:preventDefault="true"
-                            @ondrop="() => OnDrop(index)"
-                            @ondragend="OnDragEnd">
-                            <span class="d-flex align-items-center gap-2">
-                                <span class="drag-handle" title="Drag to reorder">⠿</span>
-                                <span><span class="fw-semibold me-2">@($"{songNumber}.")</span>@item.Name</span>
-                            </span>
-                            <span class="d-flex align-items-center gap-2">
-                                <span>@FormatDuration(item.Duration)</span>
-                                <button class="btn btn-sm btn-outline-danger" @onclick="() => RemoveItem(index)" title="Remove">&#x2715;</button>
-                            </span>
-                        </li>
                     }
-                    else
-                    {
-                        <li class="list-group-item d-flex align-items-center gap-2 setlist-break-item @(dragOverIndex == index ? "drag-target" : "")"
-                            draggable="true"
-                            @ondragstart="() => OnDragStart(index)"
-                            @ondragover="() => OnDragOver(index)"
-                            @ondragover:preventDefault="true"
-                            @ondrop="() => OnDrop(index)"
-                            @ondragend="OnDragEnd">
-                            <span class="drag-handle" title="Drag to reorder">⠿</span>
-                            <div class="setlist-break-line" style="flex:1">
+                    <li class="list-group-item setlist-row @(isBreak ? "setlist-row--break" : "") @(dragOverIndex == index ? "drag-target" : "") @(movedIndex == index ? "is-moved" : "")"
+                        data-move-phase="@(movedIndex == index ? moveCount % 2 : null)"
+                        draggable="@(draggingEnabled ? "true" : "false")"
+                        @ondragstart="() => OnDragStart(index)"
+                        @ondragover="() => OnDragOver(index)"
+                        @ondragover:preventDefault="true"
+                        @ondrop="() => OnDrop(index)"
+                        @ondragend="OnDragEnd">
+                        <span class="drag-handle" title="Drag to reorder" aria-hidden="true">⠿</span>
+                        @if (isBreak)
+                        {
+                            <span class="setlist-row-number"></span>
+                            <div class="setlist-row-name setlist-break-line">
                                 <hr />
-                                <span class="text-muted">@item.Name (@FormatDuration(item.Duration))</span>
+                                <span class="setlist-break-name">@item.Name</span>
                                 <hr />
                             </div>
-                            <button class="btn btn-sm btn-outline-danger" @onclick="() => RemoveItem(index)" title="Remove">&#x2715;</button>
-                        </li>
-                    }
+                        }
+                        else
+                        {
+                            <span class="setlist-row-number">@($"{songNumber}.")</span>
+                            <span class="setlist-row-name">@item.Name</span>
+                        }
+                        <span class="setlist-row-duration">@FormatDuration(item.Duration)</span>
+                        <span class="setlist-row-actions">
+                            <button type="button" class="btn btn-sm btn-icon btn-outline-secondary" aria-label="Move up" title="Move up"
+                                    @ref="moveUpButtons[index]"
+                                    disabled="@(index == 0)" @onclick="() => MoveItemUp(index)">&#x25B2;</button>
+                            <button type="button" class="btn btn-sm btn-icon btn-outline-secondary" aria-label="Move down" title="Move down"
+                                    @ref="moveDownButtons[index]"
+                                    disabled="@(index == setlist.Items.Count - 1)" @onclick="() => MoveItemDown(index)">&#x25BC;</button>
+                            <button type="button" class="btn btn-sm btn-icon btn-outline-danger" aria-label="Remove" title="Remove" @onclick="() => RemoveItem(index)">&#x2715;</button>
+                        </span>
+                    </li>
                 }
             </ul>
         }
-        <p class="fw-bold mt-2">Total duration (songs + breaks): @FormatDuration(SetlistService.CalculateTotalDuration(setlist))</p>
-    </div>
+        <p class="total">
+            <span>Total duration (songs + breaks):</span>
+            <span class="total-value">@FormatDuration(SetlistService.CalculateTotalDuration(setlist))</span>
+        </p>
+    </section>
+
+    <section class="panel builder-add" aria-labelledby="addHeading">
+        <h2 id="addHeading" class="add-heading">Add to setlist</h2>
+
+        <div class="segmented segmented--fill add-switch" role="group" aria-label="Choose what to add">
+            <button type="button" aria-pressed="@(visibleAddForm == AddForm.AlbumSong ? "true" : "false")" @onclick="() => ShowAddForm(AddForm.AlbumSong)">Album song</button>
+            <button type="button" aria-pressed="@(visibleAddForm == AddForm.ManualSong ? "true" : "false")" @onclick="() => ShowAddForm(AddForm.ManualSong)">Manual song</button>
+            <button type="button" aria-pressed="@(visibleAddForm == AddForm.Break ? "true" : "false")" @onclick="() => ShowAddForm(AddForm.Break)">Break</button>
+        </div>
+
+        <div class="add-form @HiddenUnless(AddForm.AlbumSong)">
+            <h3 class="add-form-title">Album song</h3>
+            <div class="mb-2">
+                <label class="form-label" for="songSearch">Search songs</label>
+                <input id="songSearch" class="form-control" @bind="songSearchQuery" @bind:event="oninput" placeholder="Type to search across all albums…" />
+            </div>
+            @if (!string.IsNullOrWhiteSpace(songSearchQuery))
+            {
+                @if (!songSearchResults.Any())
+                {
+                    <p class="text-muted">No songs found.</p>
+                }
+                else
+                {
+                    <ul class="list-group search-results">
+                        @foreach (var song in songSearchResults)
+                        {
+                            var alreadyAdded = setlistSongTitles.Contains(song.Title);
+                            <li class="list-group-item search-result @(alreadyAdded ? "text-muted" : "")">
+                                <span class="search-result-text">
+                                    <span class="fw-semibold">@song.Title</span>
+                                    <span class="small"> — @song.AlbumName (@FormatDuration(song.Duration))</span>
+                                </span>
+                                <button type="button" class="btn btn-sm btn-outline-primary" @onclick="() => AddSearchedSong(song)">Add</button>
+                            </li>
+                        }
+                    </ul>
+                }
+            }
+            else
+            {
+                <div class="mb-2">
+                    <label class="form-label" for="albumSelect">Album</label>
+                    <select id="albumSelect" class="form-select" @bind="selectedAlbumId" @bind:after="OnAlbumChanged">
+                        @foreach (var album in albums)
+                        {
+                            <option value="@album.Id">@album.Name</option>
+                        }
+                    </select>
+                </div>
+                <div class="mb-2">
+                    <label class="form-label" for="songSelect">Song</label>
+                    <select id="songSelect" class="form-select" @bind="selectedSongId">
+                        @foreach (var song in albumSongs)
+                        {
+                            <option value="@song.Id" class="@(setlistSongTitles.Contains(song.Title) ? "option-duplicate" : null)">@song.Title (@FormatDuration(song.Duration))</option>
+                        }
+                    </select>
+                </div>
+                <button type="button" class="btn btn-primary" @onclick="AddSongFromAlbum">Add selected song</button>
+            }
+        </div>
+
+        <div class="add-form @HiddenUnless(AddForm.ManualSong)">
+            <h3 class="add-form-title">Manual song</h3>
+            <div class="add-row">
+                <label class="visually-hidden" for="manualSongTitle">Song title</label>
+                <input id="manualSongTitle" class="form-control" placeholder="Song title" @bind="manualSongTitle" />
+                <label class="visually-hidden" for="manualSongDuration">Duration (mm:ss)</label>
+                <input id="manualSongDuration" class="form-control" type="text" placeholder="mm:ss" @bind="manualSongDuration" />
+                <button type="button" class="btn btn-outline-primary" @onclick="AddManualSong">Add manual song</button>
+            </div>
+        </div>
+
+        <div class="add-form @HiddenUnless(AddForm.Break)">
+            <h3 class="add-form-title">Break</h3>
+            <div class="add-row">
+                <label class="visually-hidden" for="breakName">Break name</label>
+                <input id="breakName" class="form-control" placeholder="Break name" @bind="breakName" />
+                <label class="visually-hidden" for="breakDuration">Duration (mm:ss)</label>
+                <input id="breakDuration" class="form-control" type="text" placeholder="mm:ss" @bind="breakDuration" />
+                <button type="button" class="btn btn-outline-primary" @onclick="AddBreak">Add break</button>
+            </div>
+        </div>
+    </section>
 </div>
 
 @code {
@@ -202,6 +219,20 @@
     private Guid? loadedSetlistId;
     private int? dragFromIndex;
     private int? dragOverIndex;
+    // Rows are draggable from 768 px; a matchMedia watcher in app.js switches it off on phones.
+    private bool draggingEnabled = true;
+    private AddForm visibleAddForm = AddForm.AlbumSong;
+    private DotNetObjectReference<Home>? selfReference;
+    // After a move, focus follows the moved item to its new row (rows are positional, see MoveItem).
+    private readonly Dictionary<int, ElementReference> moveUpButtons = [];
+    private readonly Dictionary<int, ElementReference> moveDownButtons = [];
+    private (int Index, bool Up)? pendingFocus;
+    // The row of the item that was moved last, highlighted by CSS for a moment so it is easy to find again.
+    // moveCount alternates the animation name, so a second move onto the same row restarts the animation.
+    private int? movedIndex;
+    private int moveCount;
+
+    private enum AddForm { AlbumSong, ManualSong, Break }
 
     protected override void OnInitialized()
     {
@@ -216,8 +247,6 @@
         UpdateAlbumSongs();
     }
 
-    private void OnAlbumChanged() => UpdateAlbumSongs();
-
     protected override void OnParametersSet()
     {
         if (SetlistId is not Guid setlistId || loadedSetlistId == setlistId)
@@ -225,6 +254,7 @@
             return;
         }
 
+        movedIndex = null;
         errorMessage = null;
         successMessage = null;
 
@@ -244,6 +274,66 @@
         }
     }
 
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            selfReference = DotNetObjectReference.Create(this);
+            var enabled = await JS.InvokeAsync<bool>("setlistBuilder.watchDragging", selfReference);
+            if (enabled != draggingEnabled)
+            {
+                draggingEnabled = enabled;
+                StateHasChanged();
+            }
+        }
+
+        if (pendingFocus is { } target)
+        {
+            pendingFocus = null;
+            var buttons = target.Up ? moveUpButtons : moveDownButtons;
+            if (buttons.TryGetValue(target.Index, out var button))
+            {
+                await button.FocusAsync();
+            }
+        }
+    }
+
+    [JSInvokable]
+    public void OnDraggingEnabledChanged(bool enabled)
+    {
+        draggingEnabled = enabled;
+        StateHasChanged();
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        if (selfReference is null)
+        {
+            return; // never rendered interactively (prerender only), nothing to unregister
+        }
+
+        try
+        {
+            await JS.InvokeVoidAsync("setlistBuilder.unwatchDragging");
+        }
+        catch (JSDisconnectedException)
+        {
+            // The circuit is gone, there is nothing left to unregister.
+        }
+        finally
+        {
+            selfReference.Dispose();
+        }
+    }
+
+    // ---- UI handlers ----
+
+    private void OnAlbumChanged() => UpdateAlbumSongs();
+
+    private void ShowAddForm(AddForm form) => visibleAddForm = form;
+
+    private string? HiddenUnless(AddForm form) => visibleAddForm == form ? null : "add-form--hidden";
+
     private void UpdateAlbumSongs()
     {
         albumSongs = SetlistService.GetSongsForAlbum(selectedAlbumId);
@@ -252,6 +342,7 @@
 
     private void AddSongFromAlbum()
     {
+        movedIndex = null;
         errorMessage = null;
         successMessage = null;
 
@@ -268,6 +359,7 @@
 
     private async Task AddSearchedSong(Song song)
     {
+        movedIndex = null;
         errorMessage = null;
         successMessage = null;
         SetlistService.AddSong(setlist, song);
@@ -278,6 +370,7 @@
 
     private void AddManualSong()
     {
+        movedIndex = null;
         errorMessage = null;
         successMessage = null;
 
@@ -296,6 +389,7 @@
 
     private void AddBreak()
     {
+        movedIndex = null;
         errorMessage = null;
         successMessage = null;
 
@@ -370,10 +464,50 @@
         }
     }
 
+    // The disabled attribute exists only in the browser. A click can reach the server after the list has
+    // changed (a double-tapped button), so handlers ignore indices that no longer exist.
+    private bool IsItemIndex(int index) => index >= 0 && index < setlist.Items.Count;
+
     private void RemoveItem(int index)
     {
+        if (!IsItemIndex(index))
+        {
+            return;
+        }
+
         setlist.Items.RemoveAt(index);
+        movedIndex = null;
         AutoSave();
+    }
+
+    private void MoveItemUp(int index) => MoveItem(index, index - 1);
+
+    private void MoveItemDown(int index) => MoveItem(index, index + 1);
+
+    private void MoveItem(int fromIndex, int toIndex)
+    {
+        if (!IsItemIndex(fromIndex) || !IsItemIndex(toIndex))
+        {
+            return;
+        }
+
+        setlist.MoveItem(fromIndex, toIndex);
+        MarkMoved(toIndex);
+        AutoSave();
+
+        // Rows have no key (items are values and may repeat), so the button that was clicked now belongs
+        // to the neighbour. Focus the same kind of button on the moved item's new row, or the other one
+        // if that button is disabled there.
+        var movedUp = toIndex < fromIndex;
+        var atEnd = movedUp ? toIndex == 0 : toIndex == setlist.Items.Count - 1;
+        pendingFocus = (toIndex, atEnd ? !movedUp : movedUp);
+    }
+
+
+    private void MarkMoved(int newIndex)
+    {
+        movedIndex = newIndex;
+        moveCount++;
     }
 
     private void OnDragStart(int index) => dragFromIndex = index;
@@ -382,12 +516,17 @@
 
     private void OnDrop(int index)
     {
-        if (dragFromIndex is int from && from != index)
+        if (dragFromIndex is int from && IsItemIndex(from) && IsItemIndex(index))
         {
-            var item = setlist.Items[from];
-            setlist.Items.RemoveAt(from);
-            setlist.Items.Insert(from < index ? index - 1 : index, item);
-            AutoSave();
+            // Dropping places the item before the target row. Dropping on the row itself or on the row
+            // directly below it leaves the item where it is: no move, no highlight, no save.
+            var target = from < index ? index - 1 : index;
+            if (target != from)
+            {
+                setlist.MoveItem(from, target);
+                MarkMoved(target);
+                AutoSave();
+            }
         }
         dragFromIndex = null;
         dragOverIndex = null;

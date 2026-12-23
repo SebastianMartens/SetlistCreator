@@ -5,7 +5,7 @@
 @inject ISetlistService SetlistService
 @inject NavigationManager NavigationManager
 
-<PageTitle>Manage Setlists</PageTitle>
+<PageTitle>Manage Setlists · Surfits Setlists</PageTitle>
 
 <h1>Manage Setlists</h1>
 
@@ -25,31 +25,32 @@
 }
 else
 {
-    <div class="table-responsive">
-        <table class="table table-striped">
-            <thead>
-                <tr>
-                    <th><button class="sort-header" @onclick='() => Sort("date")'>Date <span>@SortIndicator("date")</span></button></th>
-                    <th><button class="sort-header" @onclick='() => Sort("venue")'>Venue name <span>@SortIndicator("venue")</span></button></th>
-                    <th><button class="sort-header" @onclick='() => Sort("items")'>Items <span>@SortIndicator("items")</span></button></th>
-                    <th><button class="sort-header" @onclick='() => Sort("duration")'>Total duration <span>@SortIndicator("duration")</span></button></th>
-                    <th>Actions</th>
+    @* role attributes keep the table semantics when the narrow layout turns the table into cards (display: block). *@
+    <div class="panel setlists-panel table-responsive">
+        <table class="table table-striped setlists-table" role="table">
+            <thead role="rowgroup">
+                <tr role="row">
+                    <th role="columnheader"><button class="sort-header" @onclick='() => Sort("date")'>Date <span>@SortIndicator("date")</span></button></th>
+                    <th role="columnheader"><button class="sort-header" @onclick='() => Sort("venue")'>Venue name <span>@SortIndicator("venue")</span></button></th>
+                    <th role="columnheader"><button class="sort-header" @onclick='() => Sort("items")'>Items <span>@SortIndicator("items")</span></button></th>
+                    <th role="columnheader"><button class="sort-header" @onclick='() => Sort("duration")'>Total duration <span>@SortIndicator("duration")</span></button></th>
+                    <th role="columnheader" class="actions-header">Actions</th>
                 </tr>
             </thead>
-            <tbody>
+            <tbody role="rowgroup">
                 @foreach (var setlist in SortedSetlists)
                 {
-                    <tr>
-                        <td>
-                            <input type="date" class="form-control" value="@FormatDate(editGigDates[setlist.Id])" @onchange="(e => OnGigDateChanged(setlist.Id, e.Value?.ToString()))" />
+                    <tr role="row">
+                        <td role="cell" data-label="Date">
+                            <input type="date" class="form-control" aria-label="Date" value="@FormatDate(editGigDates[setlist.Id])" @onchange="(e => OnGigDateChanged(setlist.Id, e.Value?.ToString()))" />
                         </td>
-                        <td>
-                            <input class="form-control" value="@editVenueNames[setlist.Id]" @onchange="(e => OnVenueChanged(setlist.Id, e.Value?.ToString()))" />
+                        <td role="cell" data-label="Venue name">
+                            <input class="form-control" aria-label="Venue name" value="@editVenueNames[setlist.Id]" @onchange="(e => OnVenueChanged(setlist.Id, e.Value?.ToString()))" />
                         </td>
-                        <td>@setlist.Items.Count</td>
-                        <td>@FormatDuration(SetlistService.CalculateTotalDuration(setlist))</td>
-                        <td>
-                            <div class="d-flex gap-2 flex-wrap">
+                        <td role="cell" data-label="Items">@setlist.Items.Count</td>
+                        <td role="cell" data-label="Total duration">@FormatDuration(SetlistService.CalculateTotalDuration(setlist))</td>
+                        <td role="cell" data-label="Actions" class="actions-cell">
+                            <div class="row-actions">
                                 <button class="btn btn-sm btn-outline-primary" @onclick="() => SaveGigInfo(setlist.Id)">Save details</button>
                                 <button class="btn btn-sm btn-primary" @onclick="() => OpenInBuilder(setlist.Id)">Open in builder</button>
                                 <button class="btn btn-sm btn-outline-secondary" @onclick="() => Copy(setlist.Id)">Copy</button>

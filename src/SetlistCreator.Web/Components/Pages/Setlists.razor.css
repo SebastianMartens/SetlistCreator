@@ -1,0 +1,115 @@
+.sort-header {
+    padding: 0;
+    font-family: inherit;
+    font-size: inherit;
+    font-weight: var(--font-weight-semibold);
+    letter-spacing: inherit;
+    text-transform: inherit;
+    color: inherit;
+    white-space: nowrap;
+    background: none;
+    border: none;
+    cursor: pointer;
+}
+
+.sort-header:hover {
+    text-decoration: underline;
+}
+
+.row-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+}
+
+.setlists-table td {
+    min-width: 4rem;
+}
+
+/* ---- Narrow: the same table as cards, with the column headers as a sort bar ---- */
+
+@media (max-width: 767.98px) {
+    /* The cards are the panels here. */
+    .setlists-panel {
+        padding: 0;
+        background: none;
+        border: 0;
+        box-shadow: none;
+        overflow: visible;
+    }
+
+    .setlists-table,
+    .setlists-table thead,
+    .setlists-table tbody {
+        display: block;
+    }
+
+    .setlists-table thead tr {
+        display: flex;
+        flex-wrap: wrap;
+        gap: var(--space-2);
+        margin-bottom: var(--space-3);
+    }
+
+    .setlists-table th {
+        display: block;
+        padding: 0;
+        border: 0;
+    }
+
+    .setlists-table .actions-header {
+        display: none;
+    }
+
+    .setlists-table .sort-header {
+        min-height: var(--control-min-height);
+        padding: 0 var(--space-3);
+        font-size: var(--font-size-sm);
+        letter-spacing: .05em;
+        text-transform: uppercase;
+        color: var(--color-text);
+        border: 1px solid var(--color-input-border);
+        border-radius: var(--radius-pill);
+    }
+
+    /* Same specificity as .table-striped in app.css; this file is linked after it, so it wins. */
+    .setlists-table tbody tr {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: var(--space-3);
+        margin-bottom: var(--space-3);
+        padding: var(--space-4);
+        background: var(--color-surface);
+        border: 1px solid var(--color-border);
+        border-radius: var(--radius-lg);
+        box-shadow: var(--shadow-panel);
+    }
+
+    .setlists-table td {
+        display: block;
+        min-width: 0;
+        padding: 0;
+        border: 0;
+    }
+
+    .setlists-table td::before {
+        content: attr(data-label);
+        display: block;
+        margin-bottom: var(--space-1);
+        font-size: var(--font-size-sm);
+        font-weight: var(--font-weight-semibold);
+        letter-spacing: .05em;
+        text-transform: uppercase;
+        color: var(--color-text-muted);
+    }
+
+    .setlists-table td:nth-child(1),
+    .setlists-table td:nth-child(2),
+    .setlists-table td.actions-cell {
+        grid-column: 1 / -1;
+    }
+
+    .setlists-table td.actions-cell::before {
+        display: none;
+    }
+}
