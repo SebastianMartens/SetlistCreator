@@ -51,7 +51,7 @@
         else
         {
             var songNumber = 0;
-            <ul class="list-group builder-setlist">
+            <ul class="list-group">
                 @for (var i = 0; i < setlist.Items.Count; i++)
                 {
                     var item = setlist.Items[i];
@@ -96,7 +96,7 @@
             </ul>
         }
         <p class="total">
-            <span class="total-label">Total duration (songs + breaks):</span>
+            <span>Total duration (songs + breaks):</span>
             <span class="total-value">@FormatDuration(SetlistService.CalculateTotalDuration(setlist))</span>
         </p>
     </section>
