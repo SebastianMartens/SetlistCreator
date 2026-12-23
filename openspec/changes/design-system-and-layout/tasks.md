@@ -2,9 +2,9 @@ Run the app locally with `$env:Setlist__DatabasePath = "$env:TEMP\setlists-issue
 
 ## 1. Baseline (before changing anything)
 
-- [ ] 1.1 On the unchanged code, create test data: import one album, then two Saved Setlists: "Short" (5 Songs) and "Long" (12 Songs, one Break, one Song title of 40+ characters), one with and one without a Gig Date. Verify: both appear on `/setlists`.
-- [ ] 1.2 Print both Setlists to PDF (Chrome, A4, default margins) from a 1440 px wide window, and print "Long" again from a 400 px wide window. Verify: three one-page PDFs saved as the baseline. Note whether the two "Long" PDFs differ.
-- [ ] 1.3 Take screenshots of `/`, `/setlists`, `/import` and `/print/{id}` at 360 px and 1440 px. Verify: eight baseline screenshots saved.
+- [x] 1.1 On the unchanged code, create test data: import one album, then two Saved Setlists: "Short" (5 Songs) and "Long" (12 Songs, one Break, one Song title of 40+ characters), one with and one without a Gig Date. Verify: both appear on `/setlists`.
+- [x] 1.2 Print both Setlists to PDF (Chrome, A4, default margins) from a 1440 px wide window, and print "Long" again from a 400 px wide window. Verify: three one-page PDFs saved as the baseline. Note whether the two "Long" PDFs differ. (Result, headless Chrome `Page.printToPDF`: the unchanged code prints each sheet on **two** pages, because the default 8 px body margin is added to the 267 mm sheet; the `html, body { margin: 0 }` rule in `PrintSetlist.razor.css` never matches, see design.md Context. The baseline therefore also holds `-m0` PDFs with the body margin removed, which are one page. The two "Long" PDFs do not differ here, both are fitted to 63 px.)
+- [x] 1.3 Take screenshots of `/`, `/setlists`, `/import` and `/print/{id}` at 360 px and 1440 px. Verify: eight baseline screenshots saved.
 
 ## 2. Domain: moving a Setlist Item
 
